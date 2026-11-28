@@ -92,7 +92,11 @@
     <string name="theme_black_standard">Стандартный</string>
     <string name="theme_black_pure">Чисто чёрный</string>
     <string name="theme_section_color">Цвет темы</string>
-    <string name="theme_color_material_you">Material You</string>
+    <string name="theme_palette_style_label">Стиль палитры</string>
+    <string name="palette_style_vibrant">Яркий</string>
+    <string name="palette_style_tinted">Тонированный</string>
+    <string name="palette_style_soft">Мягкий</string>
+    <string name="palette_style_monochrome">Монохром</string>
     <string name="theme_section_font">Шрифт</string>
     <string name="font_system">По умолчанию</string>
     <string name="font_roboto">Roboto</string>

@@ -1,6 +1,8 @@
 package com.darkxwn.payping.ui.theme
 
-import android.os.Build
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -9,15 +11,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
@@ -32,6 +31,7 @@ import com.darkxwn.payping.domain.model.AppFont
 import com.darkxwn.payping.domain.model.AppThemeMode
 import com.darkxwn.payping.domain.model.BaseAccentColor
 import com.darkxwn.payping.domain.model.FontScaleRange
+import com.darkxwn.payping.domain.model.PaletteStyle
 
 private val PayPingShapes = Shapes(
     extraSmall = RoundedCornerShape(12.dp),
@@ -98,66 +98,6 @@ private fun buildTypography(fontFamily: FontFamily): Typography {
     )
 }
 
-private val DefaultLightColors = lightColorScheme(
-    primary = Color(0xFF0E7C66),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFCFF6EA),
-    onPrimaryContainer = Color(0xFF002119),
-    secondary = Color(0xFF3E6359),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFC1E8DC),
-    onSecondaryContainer = Color(0xFF09201A),
-    tertiary = Color(0xFF2B638B),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFCBE6FF),
-    onTertiaryContainer = Color(0xFF001E31),
-    error = Color(0xFFBA1A1A),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF410002),
-    background = Color(0xFFF6F9F7),
-    onBackground = Color(0xFF171D1B),
-    surface = Color(0xFFF6F9F7),
-    onSurface = Color(0xFF171D1B),
-    surfaceVariant = Color(0xFFDAE5E0),
-    onSurfaceVariant = Color(0xFF3F4945),
-    surfaceContainerLow = Color(0xFFF0F5F2),
-    surfaceContainer = Color(0xFFEAF0ED),
-    surfaceContainerHigh = Color(0xFFE4EAE7),
-    outline = Color(0xFF6F7975),
-    outlineVariant = Color(0xFFBFC9C4)
-)
-
-private val DefaultDarkColors = darkColorScheme(
-    primary = Color(0xFF6AD9BC),
-    onPrimary = Color(0xFF00382C),
-    primaryContainer = Color(0xFF005141),
-    onPrimaryContainer = Color(0xFFCFF6EA),
-    secondary = Color(0xFFA5CCC0),
-    onSecondary = Color(0xFF12372D),
-    secondaryContainer = Color(0xFF274D43),
-    onSecondaryContainer = Color(0xFFC1E8DC),
-    tertiary = Color(0xFF99CCFA),
-    onTertiary = Color(0xFF003352),
-    tertiaryContainer = Color(0xFF0A4A72),
-    onTertiaryContainer = Color(0xFFCBE6FF),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF0F1513),
-    onBackground = Color(0xFFDFE4E1),
-    surface = Color(0xFF0F1513),
-    onSurface = Color(0xFFDFE4E1),
-    surfaceVariant = Color(0xFF3F4945),
-    onSurfaceVariant = Color(0xFFBFC9C4),
-    surfaceContainerLow = Color(0xFF171D1B),
-    surfaceContainer = Color(0xFF1B211F),
-    surfaceContainerHigh = Color(0xFF252B29),
-    outline = Color(0xFF89938E),
-    outlineVariant = Color(0xFF3F4945)
-)
-
 @Composable
 fun isPayPingDarkTheme(themeMode: AppThemeMode): Boolean = when (themeMode) {
     AppThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -165,19 +105,71 @@ fun isPayPingDarkTheme(themeMode: AppThemeMode): Boolean = when (themeMode) {
     AppThemeMode.DARK -> true
 }
 
+private val ThemeColorTransitionSpec = tween<Color>(
+    durationMillis = 380,
+    easing = FastOutSlowInEasing
+)
+
+@Composable
+private fun animateThemeColor(target: Color): Color =
+    animateColorAsState(
+        targetValue = target,
+        animationSpec = ThemeColorTransitionSpec,
+        label = "themeColor"
+    ).value
+
+@Composable
+private fun rememberAnimatedColorScheme(target: ColorScheme): ColorScheme = target.copy(
+    primary = animateThemeColor(target.primary),
+    onPrimary = animateThemeColor(target.onPrimary),
+    primaryContainer = animateThemeColor(target.primaryContainer),
+    onPrimaryContainer = animateThemeColor(target.onPrimaryContainer),
+    inversePrimary = animateThemeColor(target.inversePrimary),
+    secondary = animateThemeColor(target.secondary),
+    onSecondary = animateThemeColor(target.onSecondary),
+    secondaryContainer = animateThemeColor(target.secondaryContainer),
+    onSecondaryContainer = animateThemeColor(target.onSecondaryContainer),
+    tertiary = animateThemeColor(target.tertiary),
+    onTertiary = animateThemeColor(target.onTertiary),
+    tertiaryContainer = animateThemeColor(target.tertiaryContainer),
+    onTertiaryContainer = animateThemeColor(target.onTertiaryContainer),
+    background = animateThemeColor(target.background),
+    onBackground = animateThemeColor(target.onBackground),
+    surface = animateThemeColor(target.surface),
+    onSurface = animateThemeColor(target.onSurface),
+    surfaceVariant = animateThemeColor(target.surfaceVariant),
+    onSurfaceVariant = animateThemeColor(target.onSurfaceVariant),
+    surfaceTint = animateThemeColor(target.surfaceTint),
+    inverseSurface = animateThemeColor(target.inverseSurface),
+    inverseOnSurface = animateThemeColor(target.inverseOnSurface),
+    error = animateThemeColor(target.error),
+    onError = animateThemeColor(target.onError),
+    errorContainer = animateThemeColor(target.errorContainer),
+    onErrorContainer = animateThemeColor(target.onErrorContainer),
+    outline = animateThemeColor(target.outline),
+    outlineVariant = animateThemeColor(target.outlineVariant),
+    scrim = animateThemeColor(target.scrim),
+    surfaceBright = animateThemeColor(target.surfaceBright),
+    surfaceDim = animateThemeColor(target.surfaceDim),
+    surfaceContainerLowest = animateThemeColor(target.surfaceContainerLowest),
+    surfaceContainerLow = animateThemeColor(target.surfaceContainerLow),
+    surfaceContainer = animateThemeColor(target.surfaceContainer),
+    surfaceContainerHigh = animateThemeColor(target.surfaceContainerHigh),
+    surfaceContainerHighest = animateThemeColor(target.surfaceContainerHighest)
+)
+
 @Composable
 fun PayPingTheme(
     themeMode: AppThemeMode,
     pureBlack: Boolean = false,
-    useDynamicColor: Boolean = false,
     accentColorArgb: Long = BaseAccentColor.DEFAULT_ARGB,
+    paletteStyle: PaletteStyle = PaletteStyle.VIBRANT,
     appFont: AppFont = AppFont.SYSTEM,
     useSystemFontScale: Boolean = true,
     fontScalePercent: Int = 100,
     content: @Composable () -> Unit
 ) {
     val useDark = isPayPingDarkTheme(themeMode)
-    val context = LocalContext.current
     val baseDensity = LocalDensity.current
     val appliedDensity = if (useSystemFontScale) {
         baseDensity
@@ -188,19 +180,15 @@ fun PayPingTheme(
         )
     }
 
-    val baseScheme = if (useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if (useDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else {
-        remember(accentColorArgb, useDark) {
-            buildAccentColorScheme(accentColorArgb = accentColorArgb, useDark = useDark)
-        }
+    val targetScheme = remember(accentColorArgb, useDark, pureBlack, paletteStyle) {
+        val base = buildAccentColorScheme(
+            accentColorArgb = accentColorArgb,
+            useDark = useDark,
+            paletteStyle = paletteStyle
+        )
+        if (useDark && pureBlack) base.withPureBlackSurfaces() else base
     }
-
-    val colorScheme = if (useDark && pureBlack) {
-        baseScheme.withPureBlackSurfaces()
-    } else {
-        baseScheme
-    }
+    val colorScheme = rememberAnimatedColorScheme(targetScheme)
 
     val typography = remember(appFont) {
         buildTypography(fontFamilyFor(appFont))
@@ -233,47 +221,180 @@ private fun ColorScheme.withPureBlackSurfaces(): ColorScheme = copy(
     outlineVariant = Color(0xFF2A2A2A)
 )
 
-private fun buildAccentColorScheme(accentColorArgb: Long, useDark: Boolean): ColorScheme {
-    val normalized = BaseAccentColor.normalizeOpaqueArgb(accentColorArgb)
-    if (normalized == BaseAccentColor.DEFAULT_ARGB) {
-        return if (useDark) DefaultDarkColors else DefaultLightColors
-    }
+private data class PaletteSpec(
+    val primarySat: Float,
+    val primaryLightnessDark: Float,
+    val primaryLightnessLight: Float,
+    val primaryContainerSat: Float,
+    val primaryContainerLightnessDark: Float,
+    val primaryContainerLightnessLight: Float,
+    val secondarySat: Float,
+    val secondaryLightnessDark: Float,
+    val secondaryLightnessLight: Float,
+    val secondaryContainerSat: Float,
+    val tertiarySat: Float,
+    val tertiaryHueShift: Float,
+    val surfaceSat: Float,
+    val darkSurfaceLightness: Float,
+    val lightSurfaceLightness: Float,
+    val darkContainerStep: Float,
+    val lightContainerStep: Float
+)
 
+private fun paletteSpecFor(
+    paletteStyle: PaletteStyle,
+    seedSat: Float,
+    seedLit: Float
+): PaletteSpec {
+    val isNeutralSeed = seedSat < 0.08f
+    return when (paletteStyle) {
+        PaletteStyle.VIBRANT -> {
+            val primarySat = when {
+                isNeutralSeed -> seedSat
+                seedSat < 0.25f -> (seedSat * 1.25f).coerceAtMost(0.32f)
+                else -> (seedSat * 1.35f).coerceIn(0.50f, 0.90f)
+            }
+            PaletteSpec(
+                primarySat = primarySat,
+                primaryLightnessDark = 0.74f,
+                primaryLightnessLight = seedLit.coerceIn(0.28f, 0.43f),
+                primaryContainerSat = (primarySat * 0.94f).coerceAtMost(0.90f),
+                primaryContainerLightnessDark = 0.25f,
+                primaryContainerLightnessLight = 0.89f,
+                secondarySat = (primarySat * 0.48f).coerceAtMost(0.56f),
+                secondaryLightnessDark = 0.74f,
+                secondaryLightnessLight = 0.37f,
+                secondaryContainerSat = (primarySat * 0.50f).coerceAtMost(0.58f),
+                tertiarySat = (primarySat * 0.72f).coerceAtMost(0.78f),
+                tertiaryHueShift = 52f,
+                surfaceSat = if (isNeutralSeed) 0f else (seedSat * 0.12f).coerceIn(0.02f, 0.07f),
+                darkSurfaceLightness = 0.070f,
+                lightSurfaceLightness = 0.975f,
+                darkContainerStep = 0.025f,
+                lightContainerStep = 0.020f
+            )
+        }
+
+        PaletteStyle.TINTED -> {
+            val primarySat = when {
+                isNeutralSeed -> seedSat
+                seedSat < 0.25f -> seedSat
+                else -> (seedSat * 0.95f).coerceIn(0.34f, 0.76f)
+            }
+            PaletteSpec(
+                primarySat = primarySat,
+                primaryLightnessDark = 0.68f,
+                primaryLightnessLight = seedLit.coerceIn(0.27f, 0.41f),
+                primaryContainerSat = (seedSat * 0.80f).coerceAtMost(0.82f),
+                primaryContainerLightnessDark = 0.24f,
+                primaryContainerLightnessLight = 0.86f,
+                secondarySat = (seedSat * 0.42f).coerceAtMost(0.48f),
+                secondaryLightnessDark = 0.72f,
+                secondaryLightnessLight = 0.36f,
+                secondaryContainerSat = (seedSat * 0.45f).coerceAtMost(0.52f),
+                tertiarySat = (seedSat * 0.56f).coerceAtMost(0.66f),
+                tertiaryHueShift = 28f,
+                surfaceSat = if (isNeutralSeed) 0f else (seedSat * 0.50f).coerceIn(0.18f, 0.28f),
+                darkSurfaceLightness = 0.088f,
+                lightSurfaceLightness = 0.945f,
+                darkContainerStep = 0.026f,
+                lightContainerStep = 0.024f
+            )
+        }
+
+        PaletteStyle.SOFT -> {
+            val primarySat = if (isNeutralSeed) seedSat else (seedSat * 0.50f).coerceIn(0.16f, 0.40f)
+            PaletteSpec(
+                primarySat = primarySat,
+                primaryLightnessDark = 0.74f,
+                primaryLightnessLight = seedLit.coerceIn(0.36f, 0.46f),
+                primaryContainerSat = (seedSat * 0.38f).coerceAtMost(0.38f),
+                primaryContainerLightnessDark = 0.22f,
+                primaryContainerLightnessLight = 0.91f,
+                secondarySat = (seedSat * 0.26f).coerceAtMost(0.30f),
+                secondaryLightnessDark = 0.73f,
+                secondaryLightnessLight = 0.40f,
+                secondaryContainerSat = (seedSat * 0.28f).coerceAtMost(0.34f),
+                tertiarySat = (seedSat * 0.34f).coerceAtMost(0.38f),
+                tertiaryHueShift = 20f,
+                surfaceSat = if (isNeutralSeed) 0f else (seedSat * 0.05f).coerceIn(0.01f, 0.04f),
+                darkSurfaceLightness = 0.085f,
+                lightSurfaceLightness = 0.970f,
+                darkContainerStep = 0.022f,
+                lightContainerStep = 0.018f
+            )
+        }
+
+        PaletteStyle.MONOCHROME -> PaletteSpec(
+            primarySat = 0f,
+            primaryLightnessDark = 0.90f,
+            primaryLightnessLight = 0.14f,
+            primaryContainerSat = 0f,
+            primaryContainerLightnessDark = 0.22f,
+            primaryContainerLightnessLight = 0.88f,
+            secondarySat = 0f,
+            secondaryLightnessDark = 0.72f,
+            secondaryLightnessLight = 0.34f,
+            secondaryContainerSat = 0f,
+            tertiarySat = 0f,
+            tertiaryHueShift = 0f,
+            surfaceSat = 0f,
+            darkSurfaceLightness = 0.070f,
+            lightSurfaceLightness = 0.972f,
+            darkContainerStep = 0.024f,
+            lightContainerStep = 0.022f
+        )
+    }
+}
+
+private fun buildAccentColorScheme(
+    accentColorArgb: Long,
+    useDark: Boolean,
+    paletteStyle: PaletteStyle
+): ColorScheme {
+    val normalized = BaseAccentColor.normalizeOpaqueArgb(accentColorArgb)
     val hsl = FloatArray(3)
     ColorUtils.colorToHSL((normalized and 0xFFFFFFFFL).toInt(), hsl)
-    val hue = hsl[0]
-    val sat = hsl[1]
-    val lit = hsl[2]
-    val neutralSat = (sat * 0.11f).coerceIn(0.01f, 0.08f)
-    val tertiaryHue = (hue + 38f) % 360f
+    val hue = if (paletteStyle == PaletteStyle.MONOCHROME) 0f else hsl[0]
+    val spec = paletteSpecFor(paletteStyle = paletteStyle, seedSat = hsl[1], seedLit = hsl[2])
+    val tertiaryHue = (hue + spec.tertiaryHueShift) % 360f
 
     return if (useDark) {
-        val primary = hslColor(
-            hue = hue,
-            sat = (if (sat < 0.08f) sat else sat.coerceAtLeast(0.42f)).coerceAtMost(0.85f),
-            lit = 0.68f
-        )
-        val primaryContainer = hslColor(hue, (sat * 0.72f).coerceIn(0f, 0.80f), 0.22f)
-        val secondary = hslColor(hue, (sat * 0.36f).coerceIn(0f, 0.48f), 0.72f)
-        val secondaryContainer = hslColor(hue, (sat * 0.38f).coerceIn(0f, 0.50f), 0.24f)
-        val tertiary = hslColor(tertiaryHue, (sat * 0.55f).coerceIn(0f, 0.70f), 0.74f)
-        val tertiaryContainer = hslColor(tertiaryHue, (sat * 0.55f).coerceIn(0f, 0.65f), 0.24f)
-        val surface = hslColor(hue, neutralSat, 0.075f)
-        val onSurface = hslColor(hue, neutralSat * 0.6f, 0.89f)
+        val primary = hslColor(hue, spec.primarySat, spec.primaryLightnessDark)
+        val primaryContainer = hslColor(hue, spec.primaryContainerSat, spec.primaryContainerLightnessDark)
+        val secondary = hslColor(hue, spec.secondarySat, spec.secondaryLightnessDark)
+        val secondaryContainer = hslColor(hue, spec.secondaryContainerSat, 0.24f)
+        val tertiary = hslColor(tertiaryHue, spec.tertiarySat, 0.74f)
+        val tertiaryContainer = hslColor(tertiaryHue, (spec.tertiarySat * 0.92f).coerceAtMost(0.75f), 0.24f)
+        val surface = hslColor(hue, spec.surfaceSat, spec.darkSurfaceLightness)
+        val onSurface = hslColor(hue, spec.surfaceSat * 0.55f, 0.90f)
 
         darkColorScheme(
             primary = primary,
-            onPrimary = contrastingContentColor(primary, hslColor(hue, sat * 0.7f, 0.14f), Color.White),
+            onPrimary = contrastingContentColor(primary, hslColor(hue, spec.primarySat * 0.7f, 0.12f), Color.White),
             primaryContainer = primaryContainer,
-            onPrimaryContainer = hslColor(hue, (sat * 0.85f).coerceIn(0f, 0.92f), 0.90f),
+            onPrimaryContainer = contrastingContentColor(
+                primaryContainer,
+                hslColor(hue, spec.surfaceSat, 0.14f),
+                hslColor(hue, (spec.primaryContainerSat * 0.9f).coerceAtMost(0.92f), 0.91f)
+            ),
+            inversePrimary = hslColor(hue, spec.primarySat * 0.9f, spec.primaryLightnessLight),
             secondary = secondary,
-            onSecondary = contrastingContentColor(secondary, hslColor(hue, sat * 0.45f, 0.16f), Color.White),
+            onSecondary = contrastingContentColor(secondary, hslColor(hue, spec.secondarySat * 0.7f, 0.14f), Color.White),
             secondaryContainer = secondaryContainer,
-            onSecondaryContainer = hslColor(hue, (sat * 0.42f).coerceIn(0f, 0.52f), 0.88f),
+            onSecondaryContainer = contrastingContentColor(
+                secondaryContainer,
+                hslColor(hue, spec.surfaceSat, 0.14f),
+                hslColor(hue, spec.secondaryContainerSat, 0.89f)
+            ),
             tertiary = tertiary,
-            onTertiary = contrastingContentColor(tertiary, hslColor(tertiaryHue, sat * 0.55f, 0.16f), Color.White),
+            onTertiary = contrastingContentColor(tertiary, hslColor(tertiaryHue, spec.tertiarySat * 0.65f, 0.14f), Color.White),
             tertiaryContainer = tertiaryContainer,
-            onTertiaryContainer = hslColor(tertiaryHue, (sat * 0.60f).coerceIn(0f, 0.75f), 0.90f),
+            onTertiaryContainer = contrastingContentColor(
+                tertiaryContainer,
+                hslColor(tertiaryHue, spec.surfaceSat, 0.14f),
+                hslColor(tertiaryHue, spec.tertiarySat, 0.90f)
+            ),
             error = Color(0xFFFFB4AB),
             onError = Color(0xFF690005),
             errorContainer = Color(0xFF93000A),
@@ -282,41 +403,57 @@ private fun buildAccentColorScheme(accentColorArgb: Long, useDark: Boolean): Col
             onBackground = onSurface,
             surface = surface,
             onSurface = onSurface,
-            surfaceVariant = hslColor(hue, neutralSat * 1.2f, 0.26f),
-            onSurfaceVariant = hslColor(hue, neutralSat * 0.8f, 0.76f),
-            surfaceContainerLow = hslColor(hue, neutralSat * 1.1f, 0.105f),
-            surfaceContainer = hslColor(hue, neutralSat * 1.15f, 0.125f),
-            surfaceContainerHigh = hslColor(hue, neutralSat * 1.2f, 0.16f),
-            outline = hslColor(hue, neutralSat * 0.9f, 0.56f),
-            outlineVariant = hslColor(hue, neutralSat * 1.1f, 0.26f)
+            surfaceVariant = hslColor(hue, spec.surfaceSat * 1.2f, 0.25f),
+            onSurfaceVariant = hslColor(hue, spec.surfaceSat * 0.75f, 0.76f),
+            surfaceTint = primary,
+            inverseSurface = hslColor(hue, spec.surfaceSat * 0.45f, 0.90f),
+            inverseOnSurface = hslColor(hue, spec.surfaceSat * 0.7f, 0.16f),
+            surfaceDim = hslColor(hue, spec.surfaceSat, (spec.darkSurfaceLightness - 0.015f).coerceAtLeast(0.03f)),
+            surfaceBright = hslColor(hue, spec.surfaceSat * 1.15f, spec.darkSurfaceLightness + spec.darkContainerStep * 5.2f),
+            surfaceContainerLowest = hslColor(hue, spec.surfaceSat, (spec.darkSurfaceLightness - 0.022f).coerceAtLeast(0.025f)),
+            surfaceContainerLow = hslColor(hue, spec.surfaceSat * 1.05f, spec.darkSurfaceLightness + spec.darkContainerStep),
+            surfaceContainer = hslColor(hue, spec.surfaceSat * 1.10f, spec.darkSurfaceLightness + spec.darkContainerStep * 2.0f),
+            surfaceContainerHigh = hslColor(hue, spec.surfaceSat * 1.15f, spec.darkSurfaceLightness + spec.darkContainerStep * 3.1f),
+            surfaceContainerHighest = hslColor(hue, spec.surfaceSat * 1.20f, spec.darkSurfaceLightness + spec.darkContainerStep * 4.2f),
+            outline = hslColor(hue, spec.surfaceSat * 0.85f, 0.56f),
+            outlineVariant = hslColor(hue, spec.surfaceSat * 1.05f, 0.26f)
         )
     } else {
-        val primary = hslColor(
-            hue = hue,
-            sat = if (sat < 0.08f) sat else sat.coerceAtLeast(0.35f),
-            lit = lit.coerceIn(0.28f, 0.43f)
-        )
-        val primaryContainer = hslColor(hue, (sat * 0.85f).coerceIn(0f, 0.90f), 0.90f)
-        val secondary = hslColor(hue, (sat * 0.36f).coerceIn(0f, 0.42f), 0.36f)
-        val secondaryContainer = hslColor(hue, (sat * 0.35f).coerceIn(0f, 0.45f), 0.88f)
-        val tertiary = hslColor(tertiaryHue, (sat * 0.55f).coerceIn(0f, 0.65f), 0.38f)
-        val tertiaryContainer = hslColor(tertiaryHue, (sat * 0.55f).coerceIn(0f, 0.70f), 0.89f)
-        val surface = hslColor(hue, neutralSat, 0.975f)
-        val onSurface = hslColor(hue, neutralSat * 0.8f, 0.11f)
+        val primary = hslColor(hue, spec.primarySat, spec.primaryLightnessLight)
+        val primaryContainer = hslColor(hue, spec.primaryContainerSat, spec.primaryContainerLightnessLight)
+        val secondary = hslColor(hue, spec.secondarySat, spec.secondaryLightnessLight)
+        val secondaryContainer = hslColor(hue, spec.secondaryContainerSat, 0.88f)
+        val tertiary = hslColor(tertiaryHue, spec.tertiarySat, 0.39f)
+        val tertiaryContainer = hslColor(tertiaryHue, (spec.tertiarySat * 0.95f).coerceAtMost(0.80f), 0.89f)
+        val surface = hslColor(hue, spec.surfaceSat, spec.lightSurfaceLightness)
+        val onSurface = hslColor(hue, spec.surfaceSat * 0.70f, 0.11f)
 
         lightColorScheme(
             primary = primary,
             onPrimary = contrastingContentColor(primary, Color(0xFF111413), Color.White),
             primaryContainer = primaryContainer,
-            onPrimaryContainer = hslColor(hue, (sat * 0.90f).coerceIn(0f, 0.90f), 0.14f),
+            onPrimaryContainer = contrastingContentColor(
+                primaryContainer,
+                hslColor(hue, spec.primaryContainerSat, 0.14f),
+                Color.White
+            ),
+            inversePrimary = hslColor(hue, spec.primarySat * 0.9f, spec.primaryLightnessDark),
             secondary = secondary,
             onSecondary = contrastingContentColor(secondary, Color(0xFF111413), Color.White),
             secondaryContainer = secondaryContainer,
-            onSecondaryContainer = hslColor(hue, (sat * 0.45f).coerceIn(0f, 0.55f), 0.15f),
+            onSecondaryContainer = contrastingContentColor(
+                secondaryContainer,
+                hslColor(hue, spec.secondaryContainerSat, 0.15f),
+                Color.White
+            ),
             tertiary = tertiary,
             onTertiary = contrastingContentColor(tertiary, Color(0xFF111413), Color.White),
             tertiaryContainer = tertiaryContainer,
-            onTertiaryContainer = hslColor(tertiaryHue, (sat * 0.60f).coerceIn(0f, 0.75f), 0.15f),
+            onTertiaryContainer = contrastingContentColor(
+                tertiaryContainer,
+                hslColor(tertiaryHue, spec.tertiarySat, 0.15f),
+                Color.White
+            ),
             error = Color(0xFFBA1A1A),
             onError = Color(0xFFFFFFFF),
             errorContainer = Color(0xFFFFDAD6),
@@ -325,13 +462,20 @@ private fun buildAccentColorScheme(accentColorArgb: Long, useDark: Boolean): Col
             onBackground = onSurface,
             surface = surface,
             onSurface = onSurface,
-            surfaceVariant = hslColor(hue, neutralSat * 1.4f, 0.89f),
-            onSurfaceVariant = hslColor(hue, neutralSat, 0.28f),
-            surfaceContainerLow = hslColor(hue, neutralSat * 1.1f, 0.955f),
-            surfaceContainer = hslColor(hue, neutralSat * 1.2f, 0.935f),
-            surfaceContainerHigh = hslColor(hue, neutralSat * 1.3f, 0.915f),
-            outline = hslColor(hue, neutralSat, 0.46f),
-            outlineVariant = hslColor(hue, neutralSat * 1.1f, 0.78f)
+            surfaceVariant = hslColor(hue, spec.surfaceSat * 1.35f, 0.89f),
+            onSurfaceVariant = hslColor(hue, spec.surfaceSat * 0.90f, 0.28f),
+            surfaceTint = primary,
+            inverseSurface = hslColor(hue, spec.surfaceSat * 0.70f, 0.18f),
+            inverseOnSurface = hslColor(hue, spec.surfaceSat * 0.45f, 0.94f),
+            surfaceBright = hslColor(hue, spec.surfaceSat * 0.85f, (spec.lightSurfaceLightness + 0.015f).coerceAtMost(0.99f)),
+            surfaceDim = hslColor(hue, spec.surfaceSat * 1.25f, spec.lightSurfaceLightness - spec.lightContainerStep * 4.5f),
+            surfaceContainerLowest = hslColor(hue, spec.surfaceSat * 0.7f, 0.99f),
+            surfaceContainerLow = hslColor(hue, spec.surfaceSat * 1.05f, spec.lightSurfaceLightness - spec.lightContainerStep),
+            surfaceContainer = hslColor(hue, spec.surfaceSat * 1.15f, spec.lightSurfaceLightness - spec.lightContainerStep * 2.0f),
+            surfaceContainerHigh = hslColor(hue, spec.surfaceSat * 1.25f, spec.lightSurfaceLightness - spec.lightContainerStep * 3.0f),
+            surfaceContainerHighest = hslColor(hue, spec.surfaceSat * 1.35f, spec.lightSurfaceLightness - spec.lightContainerStep * 4.0f),
+            outline = hslColor(hue, spec.surfaceSat * 0.95f, 0.46f),
+            outlineVariant = hslColor(hue, spec.surfaceSat * 1.10f, 0.78f)
         )
     }
 }

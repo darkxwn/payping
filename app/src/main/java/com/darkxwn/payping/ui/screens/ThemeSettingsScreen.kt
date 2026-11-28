@@ -1,6 +1,5 @@
 package com.darkxwn.payping.ui.screens
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.TextFields
@@ -28,6 +26,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -44,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
@@ -61,6 +59,7 @@ import com.darkxwn.payping.domain.model.BaseAccentColor
 import com.darkxwn.payping.domain.model.BottomBarStyle
 import com.darkxwn.payping.domain.model.FontScaleRange
 import com.darkxwn.payping.domain.model.LiquidGlassLevel
+import com.darkxwn.payping.domain.model.PaletteStyle
 import com.darkxwn.payping.ui.components.ColorPickerDialog
 import com.darkxwn.payping.ui.components.PayPingSubmenuScreen
 import com.darkxwn.payping.ui.theme.fontFamilyFor
@@ -73,9 +72,9 @@ fun ThemeSettingsScreen(
     onThemeModeChange: (AppThemeMode) -> Unit,
     onPureBlackChange: (Boolean) -> Unit,
     onSelectAccentColor: (Long) -> Unit,
-    onSelectDynamicColor: () -> Unit,
     onAddCustomAccentColor: (Long) -> Unit,
     onRemoveCustomAccentColor: (Long) -> Unit,
+    onPaletteStyleChange: (PaletteStyle) -> Unit,
     onAppFontChange: (AppFont) -> Unit,
     onUseSystemFontScaleChange: (Boolean) -> Unit,
     onFontScalePercentChange: (Int) -> Unit,
@@ -152,39 +151,105 @@ fun ThemeSettingsScreen(
 
             ExternalSectionTitle(stringResource(R.string.theme_section_color))
             ThemeOptionCard {
-                FlowRow(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        DynamicColorSwatch(
-                            selected = settings.useDynamicColor,
-                            onClick = onSelectDynamicColor
-                        )
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        BaseAccentColor.entries.forEach { preset ->
+                            AccentSwatchCircle(
+                                argb = preset.argb,
+                                selected = settings.accentColorArgb == preset.argb,
+                                removable = false,
+                                onSelect = { onSelectAccentColor(preset.argb) },
+                                onRemove = {}
+                            )
+                        }
+
+                        settings.customAccentColors.forEach { customArgb ->
+                            AccentSwatchCircle(
+                                argb = customArgb,
+                                selected = settings.accentColorArgb == customArgb,
+                                removable = true,
+                                onSelect = { onSelectAccentColor(customArgb) },
+                                onRemove = { onRemoveCustomAccentColor(customArgb) }
+                            )
+                        }
+
+                        AddAccentSwatchButton(onClick = { showColorPicker = true })
                     }
 
-                    BaseAccentColor.entries.forEach { preset ->
-                        AccentSwatchCircle(
-                            argb = preset.argb,
-                            selected = !settings.useDynamicColor && settings.accentColorArgb == preset.argb,
-                            removable = false,
-                            onSelect = { onSelectAccentColor(preset.argb) },
-                            onRemove = {}
-                        )
-                    }
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                    )
 
-                    settings.customAccentColors.forEach { customArgb ->
-                        AccentSwatchCircle(
-                            argb = customArgb,
-                            selected = !settings.useDynamicColor && settings.accentColorArgb == customArgb,
-                            removable = true,
-                            onSelect = { onSelectAccentColor(customArgb) },
-                            onRemove = { onRemoveCustomAccentColor(customArgb) }
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.theme_palette_style_label),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
 
-                    AddAccentSwatchButton(onClick = { showColorPicker = true })
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val paletteOptions = listOf(
+                            PaletteStyle.VIBRANT to R.string.palette_style_vibrant,
+                            PaletteStyle.TINTED to R.string.palette_style_tinted,
+                            PaletteStyle.SOFT to R.string.palette_style_soft,
+                            PaletteStyle.MONOCHROME to R.string.palette_style_monochrome
+                        )
+                        paletteOptions.forEach { (style, labelRes) ->
+                            val isSelected = settings.paletteStyle == style
+                            val rowContainerColor = if (isSelected) {
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.45f)
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(rowContainerColor)
+                                    .clickable(role = Role.RadioButton) {
+                                        onPaletteStyleChange(style)
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = stringResource(labelRes),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Box(
+                                    modifier = Modifier.size(20.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (isSelected) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Check,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
@@ -473,47 +538,6 @@ private fun ThemeOptionCard(
         ) {
             content()
         }
-    }
-}
-
-@Composable
-private fun DynamicColorSwatch(
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val ringColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-    Box(
-        modifier = Modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .border(
-                width = if (selected) 2.5.dp else 1.dp,
-                color = ringColor,
-                shape = CircleShape
-            )
-            .padding(3.dp)
-            .clip(CircleShape)
-            .background(
-                Brush.sweepGradient(
-                    listOf(
-                        Color(0xFF0E7C66),
-                        Color(0xFF1565C0),
-                        Color(0xFF7E57C2),
-                        Color(0xFFEC407A),
-                        Color(0xFFFFA726),
-                        Color(0xFF0E7C66)
-                    )
-                )
-            )
-            .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = if (selected) Icons.Rounded.Check else Icons.Rounded.AutoAwesome,
-            contentDescription = stringResource(R.string.theme_color_material_you),
-            tint = Color.White,
-            modifier = Modifier.size(18.dp)
-        )
     }
 }
 

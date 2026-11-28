@@ -92,7 +92,11 @@
     <string name="theme_black_standard">Standard</string>
     <string name="theme_black_pure">Pure black</string>
     <string name="theme_section_color">Theme color</string>
-    <string name="theme_color_material_you">Material You</string>
+    <string name="theme_palette_style_label">Palette style</string>
+    <string name="palette_style_vibrant">Vibrant</string>
+    <string name="palette_style_tinted">Tinted</string>
+    <string name="palette_style_soft">Soft</string>
+    <string name="palette_style_monochrome">Monochrome</string>
     <string name="theme_section_font">Font</string>
     <string name="font_system">Default</string>
     <string name="font_roboto">Roboto</string>

@@ -12,6 +12,7 @@ import com.darkxwn.payping.domain.model.CurrencyOption
 import com.darkxwn.payping.domain.model.FontScaleRange
 import com.darkxwn.payping.domain.model.LiquidGlassLevel
 import com.darkxwn.payping.domain.model.NotificationDoneActionMode
+import com.darkxwn.payping.domain.model.PaletteStyle
 import com.darkxwn.payping.domain.model.PaymentCategory
 import com.darkxwn.payping.domain.model.PaymentHistory
 import com.darkxwn.payping.domain.model.PaymentReminder
@@ -43,9 +44,9 @@ data class BackupSettingsDto(
     val language: String? = null,
     val themeMode: String? = null,
     val pureBlack: Boolean = false,
-    val useDynamicColor: Boolean = false,
     val accentColorArgb: Long = BaseAccentColor.DEFAULT_ARGB,
     val customAccentColors: List<Long> = emptyList(),
+    val paletteStyle: String? = null,
     val appFont: String? = null,
     val useSystemFontScale: Boolean = true,
     val fontScalePercent: Int = 100,
@@ -145,9 +146,9 @@ object BackupSerializer {
                 language = settings.language.name,
                 themeMode = settings.themeMode.name,
                 pureBlack = settings.pureBlack,
-                useDynamicColor = settings.useDynamicColor,
                 accentColorArgb = BaseAccentColor.normalizeOpaqueArgb(settings.accentColorArgb),
                 customAccentColors = settings.customAccentColors.map(BaseAccentColor::normalizeOpaqueArgb),
+                paletteStyle = settings.paletteStyle.name,
                 appFont = settings.appFont.name,
                 useSystemFontScale = settings.useSystemFontScale,
                 fontScalePercent = settings.fontScalePercent.coerceIn(FontScaleRange.MIN_PERCENT, FontScaleRange.MAX_PERCENT),
@@ -234,11 +235,11 @@ object BackupSerializer {
                 language = enumValueOrNull<AppLanguage>(dto.language) ?: AppLanguage.SYSTEM,
                 themeMode = enumValueOrNull<AppThemeMode>(dto.themeMode) ?: AppThemeMode.SYSTEM,
                 pureBlack = dto.pureBlack,
-                useDynamicColor = dto.useDynamicColor,
                 accentColorArgb = BaseAccentColor.normalizeOpaqueArgb(dto.accentColorArgb),
                 customAccentColors = dto.customAccentColors
                     .map(BaseAccentColor::normalizeOpaqueArgb)
                     .distinct(),
+                paletteStyle = enumValueOrNull<PaletteStyle>(dto.paletteStyle) ?: PaletteStyle.VIBRANT,
                 appFont = enumValueOrNull<AppFont>(dto.appFont) ?: AppFont.SYSTEM,
                 useSystemFontScale = dto.useSystemFontScale,
                 fontScalePercent = dto.fontScalePercent.coerceIn(FontScaleRange.MIN_PERCENT, FontScaleRange.MAX_PERCENT),

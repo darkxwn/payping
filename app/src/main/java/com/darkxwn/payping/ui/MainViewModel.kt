@@ -19,6 +19,7 @@ import com.darkxwn.payping.domain.model.AppThemeMode
 import com.darkxwn.payping.domain.model.BottomBarStyle
 import com.darkxwn.payping.domain.model.LiquidGlassLevel
 import com.darkxwn.payping.domain.model.NotificationDoneActionMode
+import com.darkxwn.payping.domain.model.PaletteStyle
 import com.darkxwn.payping.domain.model.PaymentCategory
 import com.darkxwn.payping.domain.model.PaymentHistory
 import com.darkxwn.payping.domain.model.PaymentReminder
@@ -184,9 +185,9 @@ class PayPingViewModel(
         }
     }
 
-    fun selectDynamicColor() {
+    fun setPaletteStyle(style: PaletteStyle) {
         viewModelScope.launch {
-            settingsRepository.selectDynamicColor()
+            settingsRepository.setPaletteStyle(style)
         }
     }
 

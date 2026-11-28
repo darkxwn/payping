@@ -12,6 +12,7 @@ import com.darkxwn.payping.domain.model.CategoryCatalog
 import com.darkxwn.payping.domain.model.CurrencyCatalog
 import com.darkxwn.payping.domain.model.LiquidGlassLevel
 import com.darkxwn.payping.domain.model.NotificationDoneActionMode
+import com.darkxwn.payping.domain.model.PaletteStyle
 import com.darkxwn.payping.domain.model.PaymentCategory
 import com.darkxwn.payping.domain.model.PaymentHistory
 import com.darkxwn.payping.domain.model.PaymentReminder
@@ -125,9 +126,9 @@ class MoneyAndBackupTest {
             language = AppLanguage.SYSTEM,
             themeMode = AppThemeMode.DARK,
             pureBlack = true,
-            useDynamicColor = false,
             accentColorArgb = 0xFF4F46E5L,
             customAccentColors = listOf(0xFF4F46E5L, 0xFF00BCD4L),
+            paletteStyle = PaletteStyle.MONOCHROME,
             appFont = AppFont.NUNITO_SANS,
             useSystemFontScale = false,
             fontScalePercent = 120,
@@ -182,6 +183,7 @@ class MoneyAndBackupTest {
               "settings": {
                 "language": "RU",
                 "themeMode": "DARK",
+                "useDynamicColor": true,
                 "defaultCurrencyCode": "USD"
               },
               "reminders": [],
@@ -195,9 +197,9 @@ class MoneyAndBackupTest {
         assertEquals(AppThemeMode.DARK, settings.themeMode)
         assertEquals("USD", settings.defaultCurrencyCode)
         assertFalse(settings.pureBlack)
-        assertFalse(settings.useDynamicColor)
         assertEquals(BaseAccentColor.DEFAULT_ARGB, settings.accentColorArgb)
         assertTrue(settings.customAccentColors.isEmpty())
+        assertEquals(PaletteStyle.VIBRANT, settings.paletteStyle)
         assertEquals(AppFont.SYSTEM, settings.appFont)
         assertEquals(BottomBarStyle.PINNED, settings.bottomBarStyle)
         assertEquals(LiquidGlassLevel.NONE, settings.liquidGlassLevel)

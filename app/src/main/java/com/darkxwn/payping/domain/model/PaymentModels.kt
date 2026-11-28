@@ -42,7 +42,15 @@ enum class AppFont {
     NUNITO_SANS
 }
 
+enum class PaletteStyle {
+    VIBRANT,
+    TINTED,
+    SOFT,
+    MONOCHROME
+}
+
 enum class BaseAccentColor(val argb: Long) {
+    MATERIAL(0xFF6750A4L),
     EMERALD(0xFF0E7C66L),
     OCEAN(0xFF1565C0L),
     INDIGO(0xFF4F46E5L),
@@ -51,7 +59,7 @@ enum class BaseAccentColor(val argb: Long) {
     GRAPHITE(0xFF455A64L);
 
     companion object {
-        const val DEFAULT_ARGB = 0xFF0E7C66L
+        const val DEFAULT_ARGB = 0xFF6750A4L
 
         fun normalizeOpaqueArgb(argb: Long): Long =
             0xFF000000L or (argb and 0x00FFFFFFL)
@@ -156,9 +164,9 @@ data class AppSettings(
     val language: AppLanguage = AppLanguage.SYSTEM,
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val pureBlack: Boolean = false,
-    val useDynamicColor: Boolean = false,
     val accentColorArgb: Long = BaseAccentColor.DEFAULT_ARGB,
     val customAccentColors: List<Long> = emptyList(),
+    val paletteStyle: PaletteStyle = PaletteStyle.VIBRANT,
     val appFont: AppFont = AppFont.SYSTEM,
     val useSystemFontScale: Boolean = true,
     val fontScalePercent: Int = 100,
