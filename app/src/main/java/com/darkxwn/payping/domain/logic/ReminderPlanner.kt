@@ -104,8 +104,9 @@ object ReminderPlanner {
         items: List<PaymentReminder>,
         defaultCurrencyCode: String
     ): List<CurrencyTotal> {
-        if (items.isEmpty()) return emptyList()
-        return items
+        val nonZeroItems = items.filter { it.amountMinor > 0L }
+        if (nonZeroItems.isEmpty()) return emptyList()
+        return nonZeroItems
             .groupBy { it.currencyCode }
             .map { (currency, list) ->
                 CurrencyTotal(

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.rounded.EventRepeat
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -34,9 +36,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,11 +46,17 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -58,6 +66,7 @@ import com.darkxwn.payping.domain.logic.MoneyFormat
 import com.darkxwn.payping.domain.logic.ReminderSummary
 import com.darkxwn.payping.domain.model.AppLanguage
 import com.darkxwn.payping.domain.model.CategoryCatalog
+import com.darkxwn.payping.domain.model.CurrencyOption
 import com.darkxwn.payping.domain.model.PaymentCategory
 import com.darkxwn.payping.domain.model.PaymentReminder
 import com.darkxwn.payping.domain.model.PaymentType
@@ -79,10 +88,19 @@ fun RemindersScreen(
     onRequestNotificationPermission: () -> Unit,
     onAddClick: () -> Unit,
     onEditClick: (Long) -> Unit,
-    onMarkDoneClick: (Long) -> Unit,
+    onMarkDoneClick: (Long, Long?) -> Unit,
     bottomBarClearance: Dp = 0.dp,
     modifier: Modifier = Modifier
 ) {
+    var variableDoneReminder by remember { mutableStateOf<PaymentReminder?>(null) }
+
+    fun handleDoneTap(reminder: PaymentReminder) {
+        if (reminder.isVariableAmount) {
+            variableDoneReminder = reminder
+        } else {
+            onMarkDoneClick(reminder.id, null)
+        }
+    }
     Scaffold(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -162,7 +180,7 @@ fun RemindersScreen(
                             isOverdue = true,
                             isToday = false,
                             onCardClick = { onEditClick(reminder.id) },
-                            onDoneClick = { onMarkDoneClick(reminder.id) }
+                            onDoneClick = { handleDoneTap(reminder) }
                         )
                     }
                 }
@@ -183,7 +201,7 @@ fun RemindersScreen(
                             isOverdue = false,
                             isToday = true,
                             onCardClick = { onEditClick(reminder.id) },
-                            onDoneClick = { onMarkDoneClick(reminder.id) }
+                            onDoneClick = { handleDoneTap(reminder) }
                         )
                     }
                 }
@@ -204,7 +222,7 @@ fun RemindersScreen(
                             isOverdue = false,
                             isToday = false,
                             onCardClick = { onEditClick(reminder.id) },
-                            onDoneClick = { onMarkDoneClick(reminder.id) }
+                            onDoneClick = { handleDoneTap(reminder) }
                         )
                     }
                 }
@@ -225,12 +243,23 @@ fun RemindersScreen(
                             isOverdue = false,
                             isToday = false,
                             onCardClick = { onEditClick(reminder.id) },
-                            onDoneClick = { onMarkDoneClick(reminder.id) }
+                            onDoneClick = { handleDoneTap(reminder) }
                         )
                     }
                 }
             }
         }
+    }
+
+    variableDoneReminder?.let { pending ->
+        VariableAmountDoneDialog(
+            reminder = pending,
+            onDismiss = { variableDoneReminder = null },
+            onConfirmAmount = { actualMinor ->
+                variableDoneReminder = null
+                onMarkDoneClick(pending.id, actualMinor)
+            }
+        )
     }
 }
 
@@ -483,9 +512,21 @@ private fun ReminderCard(
                             modifier = Modifier.weight(1f)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
+                        val amountText = when {
+                            reminder.isVariableAmount && reminder.amountMinor == 0L ->
+                                stringResource(R.string.amount_variable_tbd)
+                            reminder.isVariableAmount ->
+                                "≈ ${MoneyFormat.formatMinorAmount(reminder.amountMinor, reminder.currencyCode)}"
+                            else ->
+                                MoneyFormat.formatMinorAmount(reminder.amountMinor, reminder.currencyCode)
+                        }
                         Text(
-                            text = MoneyFormat.formatMinorAmount(reminder.amountMinor, reminder.currencyCode),
-                            style = MaterialTheme.typography.titleMedium,
+                            text = amountText,
+                            style = if (reminder.isVariableAmount && reminder.amountMinor == 0L) {
+                                MaterialTheme.typography.labelLarge
+                            } else {
+                                MaterialTheme.typography.titleMedium
+                            },
                             fontWeight = FontWeight.Bold,
                             color = if (isOverdue) {
                                 MaterialTheme.colorScheme.error
@@ -697,4 +738,89 @@ private fun EmptyRemindersState(onAddClick: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun VariableAmountDoneDialog(
+    reminder: PaymentReminder,
+    onDismiss: () -> Unit,
+    onConfirmAmount: (Long) -> Unit
+) {
+    var amountInput by remember(reminder.id) {
+        mutableStateOf(MoneyFormat.minorToEditableInput(reminder.amountMinor, reminder.currencyCode))
+    }
+    var showError by remember { mutableStateOf(false) }
+    val currencySymbol = CurrencyOption.symbolFor(reminder.currencyCode)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(R.string.dialog_variable_amount_title),
+                fontWeight = FontWeight.SemiBold
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = reminder.title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                OutlinedTextField(
+                    value = amountInput,
+                    onValueChange = {
+                        amountInput = it
+                        if (showError) showError = false
+                    },
+                    label = { Text(stringResource(R.string.field_amount_label)) },
+                    placeholder = { Text(stringResource(R.string.field_amount_placeholder)) },
+                    trailingIcon = {
+                        Text(
+                            text = currencySymbol,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(end = 12.dp)
+                        )
+                    },
+                    isError = showError,
+                    supportingText = if (showError) {
+                        { Text(stringResource(R.string.error_amount_invalid)) }
+                    } else null,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Done
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val parsed = MoneyFormat.parseAmountToMinor(
+                        raw = amountInput,
+                        currencyCode = reminder.currencyCode,
+                        allowZero = false
+                    )
+                    if (parsed != null) {
+                        onConfirmAmount(parsed)
+                    } else {
+                        showError = true
+                    }
+                }
+            ) {
+                Text(stringResource(R.string.action_mark_done))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        }
+    )
 }

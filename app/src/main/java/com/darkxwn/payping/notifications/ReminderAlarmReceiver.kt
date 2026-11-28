@@ -26,7 +26,8 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                         context = context.applicationContext,
                         reminder = reminder,
                         daysBefore = daysBefore,
-                        language = settings.language
+                        language = settings.language,
+                        doneActionMode = settings.notificationDoneActionMode
                     )
                 }
             } finally {

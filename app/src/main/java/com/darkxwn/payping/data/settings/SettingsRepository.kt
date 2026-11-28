@@ -19,6 +19,7 @@ import com.darkxwn.payping.domain.model.CurrencyCatalog
 import com.darkxwn.payping.domain.model.CurrencyOption
 import com.darkxwn.payping.domain.model.FontScaleRange
 import com.darkxwn.payping.domain.model.LiquidGlassLevel
+import com.darkxwn.payping.domain.model.NotificationDoneActionMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -41,6 +42,7 @@ class SettingsRepository(private val context: Context) {
         val LIQUID_GLASS_LEVEL = stringPreferencesKey("liquid_glass_level")
         val DEFAULT_CURRENCY = stringPreferencesKey("default_currency")
         val RECENT_CURRENCIES = stringPreferencesKey("recent_currencies")
+        val NOTIFICATION_DONE_ACTION_MODE = stringPreferencesKey("notification_done_action_mode")
     }
 
     val settings: Flow<AppSettings> = context.settingsDataStore.data.map { prefs ->
@@ -58,6 +60,10 @@ class SettingsRepository(private val context: Context) {
         val liquidGlassLevel = enumOrDefault(prefs[Keys.LIQUID_GLASS_LEVEL], LiquidGlassLevel.NONE)
         val currency = CurrencyOption.fromCode(prefs[Keys.DEFAULT_CURRENCY]).code
         val recentCurrencies = decodeRecentCurrencies(prefs[Keys.RECENT_CURRENCIES])
+        val notificationDoneActionMode = enumOrDefault(
+            prefs[Keys.NOTIFICATION_DONE_ACTION_MODE],
+            NotificationDoneActionMode.DUE_DAY_ONLY
+        )
 
         AppSettings(
             language = language,
@@ -72,7 +78,8 @@ class SettingsRepository(private val context: Context) {
             bottomBarStyle = bottomBarStyle,
             liquidGlassLevel = liquidGlassLevel,
             defaultCurrencyCode = currency,
-            recentCurrencies = recentCurrencies
+            recentCurrencies = recentCurrencies,
+            notificationDoneActionMode = notificationDoneActionMode
         )
     }
 
@@ -171,6 +178,12 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
+    suspend fun setNotificationDoneActionMode(mode: NotificationDoneActionMode) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[Keys.NOTIFICATION_DONE_ACTION_MODE] = mode.name
+        }
+    }
+
     suspend fun recordRecentCurrency(currencyCode: String) {
         val validCode = CurrencyOption.fromCode(currencyCode).code
         context.settingsDataStore.edit { prefs ->
@@ -203,6 +216,7 @@ class SettingsRepository(private val context: Context) {
                 .distinct()
                 .take(3)
                 .joinToString(",")
+            prefs[Keys.NOTIFICATION_DONE_ACTION_MODE] = imported.notificationDoneActionMode.name
         }
     }
 

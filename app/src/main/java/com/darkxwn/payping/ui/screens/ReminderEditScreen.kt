@@ -37,6 +37,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -190,7 +191,11 @@ fun ReminderEditScreen(
 
     fun attemptSave() {
         val trimmedTitle = title.trim()
-        val parsedMinor = MoneyFormat.parseAmountToMinor(amountInput, currencyCode)
+        val parsedMinor = MoneyFormat.parseAmountToMinor(
+            raw = amountInput,
+            currencyCode = currencyCode,
+            allowZero = isVariableAmount
+        )
         val validDays = selectedDays.isNotEmpty()
 
         showTitleError = trimmedTitle.isEmpty()
@@ -326,7 +331,14 @@ fun ReminderEditScreen(
                     amountInput = it
                     if (showAmountError) showAmountError = false
                 },
-                label = { Text(stringResource(R.string.field_amount_label)) },
+                label = {
+                    Text(
+                        stringResource(
+                            if (isVariableAmount) R.string.field_amount_optional_label
+                            else R.string.field_amount_label
+                        )
+                    )
+                },
                 placeholder = { Text(stringResource(R.string.field_amount_placeholder)) },
                 trailingIcon = {
                     Surface(
@@ -366,6 +378,50 @@ fun ReminderEditScreen(
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
+
+            OutlinedCard(
+                onClick = {
+                    val next = !isVariableAmount
+                    isVariableAmount = next
+                    if (next && showAmountError && MoneyFormat.parseAmountToMinor(amountInput, currencyCode, allowZero = true) != null) {
+                        showAmountError = false
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.field_variable_amount_label),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = stringResource(R.string.field_variable_amount_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Switch(
+                        checked = isVariableAmount,
+                        onCheckedChange = { checked ->
+                            isVariableAmount = checked
+                            if (checked && showAmountError && MoneyFormat.parseAmountToMinor(amountInput, currencyCode, allowZero = true) != null) {
+                                showAmountError = false
+                            }
+                        }
+                    )
+                }
+            }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -660,7 +716,7 @@ fun ReminderEditScreen(
             language = language,
             onSelectCurrency = { chosen ->
                 currencyCode = chosen
-                if (showAmountError && MoneyFormat.parseAmountToMinor(amountInput, chosen) != null) {
+                if (showAmountError && MoneyFormat.parseAmountToMinor(amountInput, chosen, allowZero = isVariableAmount) != null) {
                     showAmountError = false
                 }
             },

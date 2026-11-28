@@ -15,6 +15,7 @@ import com.darkxwn.payping.MainActivity
 import com.darkxwn.payping.R
 import com.darkxwn.payping.domain.logic.MoneyFormat
 import com.darkxwn.payping.domain.model.AppLanguage
+import com.darkxwn.payping.domain.model.NotificationDoneActionMode
 import com.darkxwn.payping.domain.model.PaymentReminder
 import com.darkxwn.payping.domain.model.PaymentType
 import com.darkxwn.payping.ui.components.resolveSystemLanguageTag
@@ -55,14 +56,22 @@ object NotificationHelper {
         context: Context,
         reminder: PaymentReminder,
         daysBefore: Int,
-        language: AppLanguage
+        language: AppLanguage,
+        doneActionMode: NotificationDoneActionMode = NotificationDoneActionMode.DUE_DAY_ONLY
     ) {
         if (!hasNotificationPermission(context)) return
 
         ensureChannel(context, language)
         val localizedCtx = localizedContext(context, language)
         val notificationId = notificationId(reminder.id, daysBefore)
-        val amountText = MoneyFormat.formatMinorAmount(reminder.amountMinor, reminder.currencyCode)
+        val amountText = when {
+            reminder.isVariableAmount && reminder.amountMinor == 0L ->
+                localizedCtx.getString(R.string.amount_variable_tbd)
+            reminder.isVariableAmount ->
+                "≈ ${MoneyFormat.formatMinorAmount(reminder.amountMinor, reminder.currencyCode)}"
+            else ->
+                MoneyFormat.formatMinorAmount(reminder.amountMinor, reminder.currencyCode)
+        }
 
         val title = when (reminder.paymentType) {
             PaymentType.AUTO_DEBIT -> when (daysBefore) {
@@ -110,19 +119,7 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val doneIntent = Intent(context, NotificationActionReceiver::class.java).apply {
-            action = ACTION_MARK_DONE
-            putExtra(EXTRA_REMINDER_ID, reminder.id)
-            putExtra(EXTRA_NOTIFICATION_ID, notificationId)
-        }
-        val donePendingIntent = PendingIntent.getBroadcast(
-            context,
-            notificationId + 1,
-            doneIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(body)
@@ -131,14 +128,33 @@ object NotificationHelper {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(contentPendingIntent)
-            .addAction(
+
+        val canCompleteDirectly = !reminder.isVariableAmount || reminder.amountMinor > 0L
+        val showDoneAction = canCompleteDirectly && when (doneActionMode) {
+            NotificationDoneActionMode.DUE_DAY_ONLY -> daysBefore <= 0
+            NotificationDoneActionMode.ALWAYS -> true
+            NotificationDoneActionMode.NEVER -> false
+        }
+        if (showDoneAction) {
+            val doneIntent = Intent(context, NotificationActionReceiver::class.java).apply {
+                action = ACTION_MARK_DONE
+                putExtra(EXTRA_REMINDER_ID, reminder.id)
+                putExtra(EXTRA_NOTIFICATION_ID, notificationId)
+            }
+            val donePendingIntent = PendingIntent.getBroadcast(
+                context,
+                notificationId + 1,
+                doneIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.addAction(
                 R.drawable.ic_check_action,
                 localizedCtx.getString(R.string.action_mark_done),
                 donePendingIntent
             )
-            .build()
+        }
 
-        NotificationManagerCompat.from(context).notify(notificationId, notification)
+        NotificationManagerCompat.from(context).notify(notificationId, builder.build())
     }
 
     fun notificationId(reminderId: Long, daysBefore: Int): Int =

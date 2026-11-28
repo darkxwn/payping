@@ -11,6 +11,7 @@ import com.darkxwn.payping.domain.model.CurrencyCatalog
 import com.darkxwn.payping.domain.model.CurrencyOption
 import com.darkxwn.payping.domain.model.FontScaleRange
 import com.darkxwn.payping.domain.model.LiquidGlassLevel
+import com.darkxwn.payping.domain.model.NotificationDoneActionMode
 import com.darkxwn.payping.domain.model.PaymentCategory
 import com.darkxwn.payping.domain.model.PaymentHistory
 import com.darkxwn.payping.domain.model.PaymentReminder
@@ -51,7 +52,8 @@ data class BackupSettingsDto(
     val bottomBarStyle: String? = null,
     val liquidGlassLevel: String? = null,
     val defaultCurrencyCode: String? = null,
-    val recentCurrencies: List<String> = emptyList()
+    val recentCurrencies: List<String> = emptyList(),
+    val notificationDoneActionMode: String? = null
 )
 
 @Serializable
@@ -155,7 +157,8 @@ object BackupSerializer {
                 recentCurrencies = settings.recentCurrencies
                     .filter(CurrencyCatalog::isSupported)
                     .distinct()
-                    .take(3)
+                    .take(3),
+                notificationDoneActionMode = settings.notificationDoneActionMode.name
             ),
             categories = categories.filterNot { it.isBuiltIn }.map { category ->
                 BackupCategoryDto(
@@ -245,7 +248,9 @@ object BackupSerializer {
                 recentCurrencies = dto.recentCurrencies
                     .map { CurrencyOption.fromCode(it).code }
                     .distinct()
-                    .take(3)
+                    .take(3),
+                notificationDoneActionMode = enumValueOrNull<NotificationDoneActionMode>(dto.notificationDoneActionMode)
+                    ?: NotificationDoneActionMode.DUE_DAY_ONLY
             )
         }
 
@@ -270,7 +275,9 @@ object BackupSerializer {
         val parsedReminders = payload.reminders.map { dto ->
             val trimmedTitle = dto.title.trim()
             require(trimmedTitle.isNotEmpty()) { "Reminder title cannot be blank" }
-            require(dto.amountMinor > 0L) { "Reminder amount must be positive" }
+            require(dto.amountMinor > 0L || (dto.isVariableAmount && dto.amountMinor == 0L)) {
+                "Reminder amount must be positive"
+            }
             val dueDate = LocalDate.parse(dto.dueDate)
             val recurrence = enumValueOrNull<RecurrenceType>(dto.recurrence)
                 ?: throw IllegalArgumentException("Unknown recurrence: ${dto.recurrence}")

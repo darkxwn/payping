@@ -29,6 +29,12 @@ enum class LiquidGlassLevel {
     MAXIMUM
 }
 
+enum class NotificationDoneActionMode {
+    DUE_DAY_ONLY,
+    ALWAYS,
+    NEVER
+}
+
 enum class AppFont {
     SYSTEM,
     ROBOTO,
@@ -159,5 +165,6 @@ data class AppSettings(
     val bottomBarStyle: BottomBarStyle = BottomBarStyle.PINNED,
     val liquidGlassLevel: LiquidGlassLevel = LiquidGlassLevel.NONE,
     val defaultCurrencyCode: String = CurrencyOption.RUB.code,
-    val recentCurrencies: List<String> = emptyList()
+    val recentCurrencies: List<String> = emptyList(),
+    val notificationDoneActionMode: NotificationDoneActionMode = NotificationDoneActionMode.DUE_DAY_ONLY
 )

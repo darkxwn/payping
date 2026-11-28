@@ -11,6 +11,7 @@ import com.darkxwn.payping.domain.model.BuiltInCategory
 import com.darkxwn.payping.domain.model.CategoryCatalog
 import com.darkxwn.payping.domain.model.CurrencyCatalog
 import com.darkxwn.payping.domain.model.LiquidGlassLevel
+import com.darkxwn.payping.domain.model.NotificationDoneActionMode
 import com.darkxwn.payping.domain.model.PaymentCategory
 import com.darkxwn.payping.domain.model.PaymentHistory
 import com.darkxwn.payping.domain.model.PaymentReminder
@@ -45,6 +46,9 @@ class MoneyAndBackupTest {
         assertNull(MoneyFormat.parseAmountToMinor("15.5", "JPY"))
         assertEquals("1 500 ¥", MoneyFormat.formatMinorAmount(1500L, "JPY"))
         assertEquals("1500", MoneyFormat.minorToEditableInput(1500L, "JPY"))
+        assertEquals(0L, MoneyFormat.parseAmountToMinor("", "RUB", allowZero = true))
+        assertEquals(0L, MoneyFormat.parseAmountToMinor("0", "RUB", allowZero = true))
+        assertNull(MoneyFormat.parseAmountToMinor("-5", "RUB", allowZero = true))
         assertEquals("₺", CurrencyCatalog.fromCode("TRY").symbol)
         assertEquals("₾", CurrencyCatalog.fromCode("GEL").symbol)
     }
@@ -79,6 +83,20 @@ class MoneyAndBackupTest {
                 badgeText = null,
                 badgeColorArgb = 0xFF21A038L,
                 anchorDayOfMonth = 1
+            ),
+            PaymentReminder(
+                id = 8L,
+                uid = "rem-util-1",
+                title = "Utilities",
+                amountMinor = 0L,
+                currencyCode = "RUB",
+                dueDate = LocalDate.of(2026, 12, 5),
+                notifyHour = 10,
+                notifyMinute = 0,
+                recurrence = RecurrenceType.MONTHLY,
+                remindDaysBefore = listOf(0),
+                isVariableAmount = true,
+                anchorDayOfMonth = 5
             )
         )
         val history = listOf(
@@ -116,7 +134,8 @@ class MoneyAndBackupTest {
             bottomBarStyle = BottomBarStyle.FLOATING,
             liquidGlassLevel = LiquidGlassLevel.MAXIMUM,
             defaultCurrencyCode = "EUR",
-            recentCurrencies = listOf("TRY", "USD", "RUB")
+            recentCurrencies = listOf("TRY", "USD", "RUB"),
+            notificationDoneActionMode = NotificationDoneActionMode.ALWAYS
         )
 
         val encoded = BackupSerializer.encode(
@@ -131,11 +150,13 @@ class MoneyAndBackupTest {
         assertEquals(settings, decoded.settings)
         assertEquals(1, decoded.categories.size)
         assertEquals(customCategory, decoded.categories[0])
-        assertEquals(1, decoded.reminders.size)
+        assertEquals(2, decoded.reminders.size)
         assertEquals("rem-rent-1", decoded.reminders[0].uid)
         assertEquals(PaymentType.AUTO_DEBIT, decoded.reminders[0].paymentType)
         assertEquals(customCategory.uid, decoded.reminders[0].categoryUid)
         assertEquals("sber", decoded.reminders[0].badgeIconKey)
+        assertTrue(decoded.reminders[1].isVariableAmount)
+        assertEquals(0L, decoded.reminders[1].amountMinor)
         assertEquals(1, decoded.history.size)
         assertEquals("rem-rent-1", decoded.history[0].reminderUid)
         assertEquals(LocalDate.of(2026, 12, 1), decoded.history[0].nextDueDateAfterPayment)

@@ -10,21 +10,26 @@ import java.util.Locale
 object MoneyFormat {
     private const val MAX_MINOR_AMOUNT = 999_999_999_99L
 
-    fun parseAmountToMinor(raw: String, currencyCode: String = "RUB"): Long? {
+    fun parseAmountToMinor(
+        raw: String,
+        currencyCode: String = "RUB",
+        allowZero: Boolean = false
+    ): Long? {
         val cleaned = raw
             .replace("\u00A0", "")
             .replace(" ", "")
             .trim()
             .replace(',', '.')
 
-        if (cleaned.isEmpty()) return null
+        if (cleaned.isEmpty()) return if (allowZero) 0L else null
         val scale = CurrencyCatalog.fromCode(currencyCode).decimalDigits
         val pattern = if (scale == 0) Regex("^\\d+$") else Regex("^\\d+(\\.\\d{1,2})?$")
         if (!pattern.matches(cleaned)) return null
 
         return try {
             val minor = BigDecimal(cleaned).movePointRight(scale).longValueExact()
-            if (minor in 1..MAX_MINOR_AMOUNT) minor else null
+            val minValue = if (allowZero) 0L else 1L
+            if (minor in minValue..MAX_MINOR_AMOUNT) minor else null
         } catch (_: ArithmeticException) {
             null
         } catch (_: NumberFormatException) {

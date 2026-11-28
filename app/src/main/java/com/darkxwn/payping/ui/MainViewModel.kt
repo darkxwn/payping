@@ -18,6 +18,7 @@ import com.darkxwn.payping.domain.model.AppSettings
 import com.darkxwn.payping.domain.model.AppThemeMode
 import com.darkxwn.payping.domain.model.BottomBarStyle
 import com.darkxwn.payping.domain.model.LiquidGlassLevel
+import com.darkxwn.payping.domain.model.NotificationDoneActionMode
 import com.darkxwn.payping.domain.model.PaymentCategory
 import com.darkxwn.payping.domain.model.PaymentHistory
 import com.darkxwn.payping.domain.model.PaymentReminder
@@ -107,9 +108,9 @@ class PayPingViewModel(
 
     fun canScheduleExactAlarms(): Boolean = alarmScheduler.canScheduleExactAlarms()
 
-    fun markDone(reminderId: Long) {
+    fun markDone(reminderId: Long, overrideAmountMinor: Long? = null) {
         viewModelScope.launch {
-            val result = paymentRepository.markReminderDone(reminderId)
+            val result = paymentRepository.markReminderDone(reminderId, overrideAmountMinor)
             if (result != null) {
                 _events.emit(UiFeedbackEvent.MarkedDone(result))
             }
@@ -234,6 +235,12 @@ class PayPingViewModel(
     fun setDefaultCurrency(currencyCode: String) {
         viewModelScope.launch {
             settingsRepository.setDefaultCurrency(currencyCode)
+        }
+    }
+
+    fun setNotificationDoneActionMode(mode: NotificationDoneActionMode) {
+        viewModelScope.launch {
+            settingsRepository.setNotificationDoneActionMode(mode)
         }
     }
 

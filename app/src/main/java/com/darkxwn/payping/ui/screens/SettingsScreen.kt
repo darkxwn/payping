@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -84,6 +85,7 @@ fun SettingsScreen(
     onDefaultCurrencyChange: (String) -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
+    onOpenNotificationRules: () -> Unit,
     onExportClick: () -> Unit,
     onImportClick: () -> Unit,
     onConfirmImport: (ImportMode) -> Unit,
@@ -290,32 +292,45 @@ fun SettingsScreen(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                 )
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    PermissionStatusRow(
-                        icon = Icons.Rounded.Notifications,
-                        title = stringResource(R.string.settings_notifications_permission),
-                        statusText = stringResource(
-                            if (hasNotificationPermission) R.string.status_granted else R.string.status_not_granted
-                        ),
-                        isOk = hasNotificationPermission,
-                        actionLabel = if (!hasNotificationPermission) stringResource(R.string.action_grant) else null,
-                        onAction = onRequestNotificationPermission
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        PermissionStatusRow(
+                            icon = Icons.Rounded.Notifications,
+                            title = stringResource(R.string.settings_notifications_permission),
+                            statusText = stringResource(
+                                if (hasNotificationPermission) R.string.status_granted else R.string.status_not_granted
+                            ),
+                            isOk = hasNotificationPermission,
+                            actionLabel = if (!hasNotificationPermission) stringResource(R.string.action_grant) else null,
+                            onAction = onRequestNotificationPermission
+                        )
+
+                        PermissionStatusRow(
+                            icon = Icons.Rounded.Schedule,
+                            title = stringResource(R.string.settings_exact_alarms),
+                            statusText = stringResource(
+                                if (canScheduleExactAlarms) R.string.status_granted else R.string.status_exact_fallback
+                            ),
+                            isOk = canScheduleExactAlarms,
+                            actionLabel = if (!canScheduleExactAlarms) stringResource(R.string.action_open_settings) else null,
+                            onAction = onOpenExactAlarmSettings
+                        )
+                    }
+
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(horizontal = 16.dp)
                     )
 
-                    PermissionStatusRow(
-                        icon = Icons.Rounded.Schedule,
-                        title = stringResource(R.string.settings_exact_alarms),
-                        statusText = stringResource(
-                            if (canScheduleExactAlarms) R.string.status_granted else R.string.status_exact_fallback
-                        ),
-                        isOk = canScheduleExactAlarms,
-                        actionLabel = if (!canScheduleExactAlarms) stringResource(R.string.action_open_settings) else null,
-                        onAction = onOpenExactAlarmSettings
+                    SettingsNavigationRow(
+                        icon = Icons.Rounded.Tune,
+                        title = stringResource(R.string.settings_notification_rules),
+                        onClick = onOpenNotificationRules
                     )
                 }
             }

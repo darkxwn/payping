@@ -77,6 +77,20 @@ class ReminderPlannerTest {
     }
 
     @Test
+    fun calculateSummary_skipsZeroMinorVariableReminders() {
+        val items = listOf(
+            reminder(1, "Electricity", 0L, "RUB", today).copy(isVariableAmount = true),
+            reminder(2, "Foreign variable", 0L, "USD", today).copy(isVariableAmount = true),
+            reminder(3, "Internet", 800_00L, "RUB", today)
+        )
+
+        val summary = ReminderPlanner.calculateSummary(items, today, defaultCurrencyCode = "RUB")
+
+        assertEquals(listOf(CurrencyTotal("RUB", 800_00L)), summary.next7DaysTotals)
+        assertEquals(listOf(CurrencyTotal("RUB", 800_00L)), summary.endOfMonthTotals)
+    }
+
+    @Test
     fun computeFutureTriggers_skipsPastSlotsAndKeepsFutureOnes() {
         val zone = ZoneId.of("Europe/Moscow")
         val now = ZonedDateTime.of(2026, 11, 25, 11, 0, 0, 0, zone)

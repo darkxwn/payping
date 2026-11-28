@@ -77,6 +77,7 @@ import com.darkxwn.payping.ui.screens.AboutScreen
 import com.darkxwn.payping.ui.screens.CategoriesScreen
 import com.darkxwn.payping.ui.screens.DisclaimerScreen
 import com.darkxwn.payping.ui.screens.HistoryScreen
+import com.darkxwn.payping.ui.screens.NotificationRulesScreen
 import com.darkxwn.payping.ui.screens.ReminderEditScreen
 import com.darkxwn.payping.ui.screens.RemindersScreen
 import com.darkxwn.payping.ui.screens.SettingsScreen
@@ -108,6 +109,7 @@ private object EditorRoute {
 private object SettingsRoutes {
     const val THEME = "settings/theme"
     const val CATEGORIES = "settings/categories"
+    const val NOTIFICATION_RULES = "settings/notification_rules"
     const val DISCLAIMER = "settings/disclaimer"
     const val ABOUT = "settings/about"
 }
@@ -282,8 +284,8 @@ fun PayPingAppScreen(
                                     onEditClick = { id ->
                                         navController.navigate(EditorRoute.create(id))
                                     },
-                                    onMarkDoneClick = { id ->
-                                        viewModel.markDone(id)
+                                    onMarkDoneClick = { id, overrideAmountMinor ->
+                                        viewModel.markDone(id, overrideAmountMinor)
                                     },
                                     bottomBarClearance = floatingClearance
                                 )
@@ -316,6 +318,9 @@ fun PayPingAppScreen(
                                     onDefaultCurrencyChange = { viewModel.setDefaultCurrency(it) },
                                     onRequestNotificationPermission = requestNotifications,
                                     onOpenExactAlarmSettings = openExactAlarmSettings,
+                                    onOpenNotificationRules = {
+                                        navController.navigate(SettingsRoutes.NOTIFICATION_RULES)
+                                    },
                                     onExportClick = {
                                         val fileName = "payping-backup-${LocalDate.now()}.json"
                                         exportBackupLauncher.launch(fileName)
@@ -366,6 +371,14 @@ fun PayPingAppScreen(
                                     onFontScalePercentChange = { viewModel.setFontScalePercent(it) },
                                     onBottomBarStyleChange = { viewModel.setBottomBarStyle(it) },
                                     onLiquidGlassLevelChange = { viewModel.setLiquidGlassLevel(it) },
+                                    onNavigateBack = { navController.popBackStack() }
+                                )
+                            }
+
+                            composable(SettingsRoutes.NOTIFICATION_RULES) {
+                                NotificationRulesScreen(
+                                    settings = settings,
+                                    onDoneActionModeChange = { viewModel.setNotificationDoneActionMode(it) },
                                     onNavigateBack = { navController.popBackStack() }
                                 )
                             }
@@ -452,7 +465,7 @@ fun PayPingAppScreen(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .navigationBarsPadding()
-                        .padding(horizontal = 10.dp, vertical = 12.dp)
+                        .padding(horizontal = 6.dp, vertical = 12.dp)
                 )
             }
         }
@@ -516,7 +529,7 @@ private fun FloatingLiquidBottomBar(
         refractionDp = 12.dp,
         dispersionDp = 2.2.dp,
         modifier = modifier
-            .widthIn(max = 460.dp)
+            .widthIn(max = 500.dp)
             .fillMaxWidth()
     ) {
         Row(

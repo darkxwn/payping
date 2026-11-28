@@ -203,4 +203,19 @@
     <string name="currency_recent_section">Основная и недавние</string>
     <string name="currency_all_section">Все валюты</string>
     <string name="currency_search_empty">Ничего не найдено</string>
+
+    <string name="field_variable_amount_label">Плавающая сумма</string>
+    <string name="field_variable_amount_desc">Сумму можно уточнять при оплате (ЖКХ, свет, вода)</string>
+    <string name="field_amount_optional_label">Примерная сумма (необязательно)</string>
+    <string name="amount_variable_tbd">По факту</string>
+    <string name="dialog_variable_amount_title">Сколько оплачено?</string>
+
+    <string name="settings_notification_rules">Время и правила</string>
+    <string name="notification_done_button_section">Отображение кнопки «Готово»</string>
+    <string name="notification_done_due_day">В день оплаты</string>
+    <string name="notification_done_always">Всегда</string>
+    <string name="notification_done_never">Скрыть</string>
+    <string name="notification_done_due_day_hint">Кнопка «Готово» показывается в шторке только в день оплаты.</string>
+    <string name="notification_done_always_hint">Кнопка «Готово» отображается во всех уведомлениях, включая ранние.</string>
+    <string name="notification_done_never_hint">Уведомления приходят без кнопки — отмечать оплату нужно в приложении.</string>
 </resources>

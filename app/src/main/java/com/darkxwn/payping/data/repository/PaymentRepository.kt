@@ -127,7 +127,10 @@ class PaymentRepository(
         reminderDao.deleteById(id)
     }
 
-    suspend fun markReminderDone(id: Long): MarkDoneResult? {
+    suspend fun markReminderDone(
+        id: Long,
+        overrideAmountMinor: Long? = null
+    ): MarkDoneResult? {
         val now = System.currentTimeMillis()
         var previousReminder: PaymentReminder? = null
         var updatedReminder: PaymentReminder? = null
@@ -137,6 +140,7 @@ class PaymentRepository(
             val entity = reminderDao.getById(id) ?: return@withTransaction
             val domain = entity.toDomain()
             previousReminder = domain
+            val resolvedAmountMinor = overrideAmountMinor?.takeIf { it > 0L } ?: domain.amountMinor
 
             nextDueDate = RecurrenceCalculator.nextDueDate(
                 currentDueDate = domain.dueDate,
@@ -150,7 +154,7 @@ class PaymentRepository(
                     reminderId = domain.id,
                     reminderUid = domain.uid,
                     title = domain.title,
-                    amountMinor = domain.amountMinor,
+                    amountMinor = resolvedAmountMinor,
                     currencyCode = domain.currencyCode,
                     dueDateEpochDay = domain.dueDate.toEpochDay(),
                     paidAtEpochMillis = now,

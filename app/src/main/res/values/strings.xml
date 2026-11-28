@@ -203,4 +203,19 @@
     <string name="currency_recent_section">Default &amp; recent</string>
     <string name="currency_all_section">All currencies</string>
     <string name="currency_search_empty">No matching currencies</string>
+
+    <string name="field_variable_amount_label">Variable amount</string>
+    <string name="field_variable_amount_desc">Confirm the exact amount when paying (utilities, etc.)</string>
+    <string name="field_amount_optional_label">Estimated amount (optional)</string>
+    <string name="amount_variable_tbd">Variable</string>
+    <string name="dialog_variable_amount_title">Amount paid</string>
+
+    <string name="settings_notification_rules">Timing &amp; rules</string>
+    <string name="notification_done_button_section">«Done» button in notifications</string>
+    <string name="notification_done_due_day">Due day</string>
+    <string name="notification_done_always">Always</string>
+    <string name="notification_done_never">Hide</string>
+    <string name="notification_done_due_day_hint">The «Done» button is shown only in the notification on the due date.</string>
+    <string name="notification_done_always_hint">The «Done» button appears in every notification, including early reminders.</string>
+    <string name="notification_done_never_hint">Notifications appear without action buttons — mark payments as paid in the app.</string>
 </resources>

@@ -113,7 +113,7 @@ fun LiquidGlassContainer(
             color = solidColor,
             border = BorderStroke(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.34f)
             ),
             tonalElevation = 3.dp,
             shadowElevation = 6.dp
@@ -146,27 +146,27 @@ fun LiquidGlassContainer(
     val outerRimBrush = if (isMaximum) {
         Brush.linearGradient(
             colors = listOf(
-                Color.White.copy(alpha = if (isDark) 0.22f else 0.36f),
-                MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.16f else 0.14f),
-                MaterialTheme.colorScheme.onSurface.copy(alpha = if (isDark) 0.08f else 0.10f),
-                Color.White.copy(alpha = if (isDark) 0.14f else 0.24f)
+                Color.White.copy(alpha = if (isDark) 0.09f else 0.18f),
+                MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.09f else 0.08f),
+                MaterialTheme.colorScheme.onSurface.copy(alpha = if (isDark) 0.05f else 0.06f),
+                Color.White.copy(alpha = if (isDark) 0.05f else 0.10f)
             )
         )
     } else {
         Brush.linearGradient(
             colors = listOf(
-                Color.White.copy(alpha = if (isDark) 0.20f else 0.45f),
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f)
+                Color.White.copy(alpha = if (isDark) 0.08f else 0.22f),
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.24f)
             )
         )
     }
 
     val innerBevelBrush = Brush.linearGradient(
         colors = listOf(
-            Color.White.copy(alpha = if (isDark) 0.14f else 0.24f),
-            MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.07f else 0.06f),
+            Color.White.copy(alpha = if (isDark) 0.06f else 0.11f),
+            MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.04f else 0.04f),
             Color.Transparent,
-            Color.White.copy(alpha = if (isDark) 0.08f else 0.14f)
+            Color.White.copy(alpha = if (isDark) 0.04f else 0.07f)
         )
     )
 
@@ -175,7 +175,7 @@ fun LiquidGlassContainer(
     val bezelWidthPx = with(density) { bezelWidthDp.toPx() }
     val refractionPx = with(density) { refractionDp.toPx() }
     val dispersionPx = with(density) { dispersionDp.toPx() }
-    val edgeHighlight = if (isDark) 0.14f else 0.20f
+    val edgeHighlight = if (isDark) 0.06f else 0.10f
 
     val refractionModifier = if (isMaximum && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         Modifier.liquidGlassRefraction(
