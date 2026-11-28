@@ -67,7 +67,12 @@ private fun variableFontFamily(resId: Int): FontFamily = FontFamily(
 
 private val RobotoFontFamily = variableFontFamily(R.font.roboto_variable)
 private val InterFontFamily = variableFontFamily(R.font.inter_variable)
-private val NunitoSansFontFamily = variableFontFamily(R.font.nunito_sans_variable)
+private val NunitoSansFontFamily = FontFamily(
+    Font(resId = R.font.nunito_sans_regular, weight = FontWeight.Normal),
+    Font(resId = R.font.nunito_sans_medium, weight = FontWeight.Medium),
+    Font(resId = R.font.nunito_sans_semibold, weight = FontWeight.SemiBold),
+    Font(resId = R.font.nunito_sans_bold, weight = FontWeight.Bold)
+)
 
 fun fontFamilyFor(appFont: AppFont): FontFamily = when (appFont) {
     AppFont.SYSTEM -> FontFamily.Default

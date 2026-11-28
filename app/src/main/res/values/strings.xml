@@ -146,7 +146,7 @@
     <string name="disclaimer_placeholder_title">Notice</string>
     <string name="disclaimer_placeholder_body">PayPing is an informational reminder assistant for personal payment tracking. The app is not a bank, payment service, or financial advisor. Check actual balances, due dates, and auto-debit rules directly with your bank or service provider. Detailed terms will be added here later.</string>
     <string name="about_license_badge">GNU GPLv3</string>
-    <string name="about_description">Personal Android assistant for upcoming payment reminders, history tracking, and offline backups.</string>
+    <string name="about_description">Open-source, privacy-first assistant for subscriptions, recurring bills, and free trials. No ads, no servers, no bank logins.</string>
     <string name="about_check_updates">Check for updates</string>
     <string name="about_update_stub_message">Automatic update check will be available in a future release</string>
     <string name="about_section_more">More</string>
