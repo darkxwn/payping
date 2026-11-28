@@ -67,13 +67,13 @@ private fun variableFontFamily(resId: Int): FontFamily = FontFamily(
 
 private val RobotoFontFamily = variableFontFamily(R.font.roboto_variable)
 private val InterFontFamily = variableFontFamily(R.font.inter_variable)
-private val ConsolasFontFamily = variableFontFamily(R.font.inconsolata_lgc_variable)
+private val NunitoSansFontFamily = variableFontFamily(R.font.nunito_sans_variable)
 
 fun fontFamilyFor(appFont: AppFont): FontFamily = when (appFont) {
     AppFont.SYSTEM -> FontFamily.Default
     AppFont.ROBOTO -> RobotoFontFamily
     AppFont.INTER -> InterFontFamily
-    AppFont.CONSOLAS -> ConsolasFontFamily
+    AppFont.NUNITO_SANS -> NunitoSansFontFamily
 }
 
 private fun buildTypography(fontFamily: FontFamily): Typography {

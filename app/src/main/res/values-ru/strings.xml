@@ -97,7 +97,7 @@
     <string name="font_system">По умолчанию</string>
     <string name="font_roboto">Roboto</string>
     <string name="font_inter">Inter</string>
-    <string name="font_consolas">Consolas</string>
+    <string name="font_nunito_sans">Nunito Sans</string>
     <string name="theme_section_font_scale">Масштаб текста</string>
     <string name="font_scale_system">Как в системе</string>
     <string name="font_scale_custom">Вручную</string>
@@ -212,7 +212,7 @@
 
     <string name="settings_notification_rules">Время и правила</string>
     <string name="notification_done_button_section">Отображение кнопки «Готово»</string>
-    <string name="notification_done_due_day">В день оплаты</string>
+    <string name="notification_done_due_day">В дату</string>
     <string name="notification_done_always">Всегда</string>
     <string name="notification_done_never">Скрыть</string>
     <string name="notification_done_due_day_hint">Кнопка «Готово» показывается в шторке только в день оплаты.</string>

@@ -128,7 +128,7 @@ class MoneyAndBackupTest {
             useDynamicColor = false,
             accentColorArgb = 0xFF4F46E5L,
             customAccentColors = listOf(0xFF4F46E5L, 0xFF00BCD4L),
-            appFont = AppFont.CONSOLAS,
+            appFont = AppFont.NUNITO_SANS,
             useSystemFontScale = false,
             fontScalePercent = 120,
             bottomBarStyle = BottomBarStyle.FLOATING,

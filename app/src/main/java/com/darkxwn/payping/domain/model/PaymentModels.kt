@@ -39,7 +39,7 @@ enum class AppFont {
     SYSTEM,
     ROBOTO,
     INTER,
-    CONSOLAS
+    NUNITO_SANS
 }
 
 enum class BaseAccentColor(val argb: Long) {

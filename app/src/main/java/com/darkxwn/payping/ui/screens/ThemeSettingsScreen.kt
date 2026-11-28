@@ -198,7 +198,7 @@ fun ThemeSettingsScreen(
                     AppFont.SYSTEM -> stringResource(R.string.font_system)
                     AppFont.ROBOTO -> stringResource(R.string.font_roboto)
                     AppFont.INTER -> stringResource(R.string.font_inter)
-                    AppFont.CONSOLAS -> stringResource(R.string.font_consolas)
+                    AppFont.NUNITO_SANS -> stringResource(R.string.font_nunito_sans)
                 }
                 Box(modifier = Modifier.fillMaxWidth()) {
                     Row(
@@ -237,7 +237,7 @@ fun ThemeSettingsScreen(
                             AppFont.SYSTEM to R.string.font_system,
                             AppFont.ROBOTO to R.string.font_roboto,
                             AppFont.INTER to R.string.font_inter,
-                            AppFont.CONSOLAS to R.string.font_consolas
+                            AppFont.NUNITO_SANS to R.string.font_nunito_sans
                         )
                         fontOptions.forEach { (option, labelRes) ->
                             DropdownMenuItem(

@@ -465,7 +465,7 @@ fun PayPingAppScreen(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .navigationBarsPadding()
-                        .padding(horizontal = 6.dp, vertical = 12.dp)
+                        .padding(horizontal = 12.dp, vertical = 12.dp)
                 )
             }
         }
@@ -529,7 +529,7 @@ private fun FloatingLiquidBottomBar(
         refractionDp = 12.dp,
         dispersionDp = 2.2.dp,
         modifier = modifier
-            .widthIn(max = 500.dp)
+            .widthIn(max = 460.dp)
             .fillMaxWidth()
     ) {
         Row(
