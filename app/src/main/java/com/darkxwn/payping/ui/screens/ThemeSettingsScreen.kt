@@ -1,5 +1,6 @@
 package com.darkxwn.payping.ui.screens
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -72,6 +74,7 @@ fun ThemeSettingsScreen(
     settings: AppSettings,
     onThemeModeChange: (AppThemeMode) -> Unit,
     onPureBlackChange: (Boolean) -> Unit,
+    onUseDynamicColorChange: (Boolean) -> Unit,
     onSelectAccentColor: (Long) -> Unit,
     onAddCustomAccentColor: (Long) -> Unit,
     onRemoveCustomAccentColor: (Long) -> Unit,
@@ -152,12 +155,101 @@ fun ThemeSettingsScreen(
 
             ExternalSectionTitle(stringResource(R.string.theme_section_color))
             ThemeOptionCard {
+                val supportsDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                val manualColorEnabled = !supportsDynamicColor || !settings.useDynamicColor
+
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
+                    if (supportsDynamicColor) {
+                        var sourceMenuExpanded by remember { mutableStateOf(false) }
+                        val sourceOptions = listOf(
+                            true to R.string.theme_color_source_wallpaper,
+                            false to R.string.theme_color_source_custom
+                        )
+                        val activeSourceLabel = stringResource(
+                            if (settings.useDynamicColor) {
+                                R.string.theme_color_source_wallpaper
+                            } else {
+                                R.string.theme_color_source_custom
+                            }
+                        )
+
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.small)
+                                    .clickable(role = Role.DropdownList) {
+                                        sourceMenuExpanded = true
+                                    }
+                                    .padding(horizontal = 4.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.theme_color_source_label),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Box {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = activeSourceLabel,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Icon(
+                                            imageVector = Icons.Rounded.KeyboardArrowDown,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+
+                                    DropdownMenu(
+                                        expanded = sourceMenuExpanded,
+                                        onDismissRequest = { sourceMenuExpanded = false }
+                                    ) {
+                                        sourceOptions.forEach { (useWallpaper, labelRes) ->
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(labelRes)) },
+                                                trailingIcon = if (settings.useDynamicColor == useWallpaper) {
+                                                    {
+                                                        Icon(
+                                                            imageVector = Icons.Rounded.Check,
+                                                            contentDescription = null,
+                                                            tint = MaterialTheme.colorScheme.primary,
+                                                            modifier = Modifier.size(18.dp)
+                                                        )
+                                                    }
+                                                } else {
+                                                    null
+                                                },
+                                                onClick = {
+                                                    sourceMenuExpanded = false
+                                                    onUseDynamicColorChange(useWallpaper)
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                        )
+                    }
+
                     FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .alpha(if (manualColorEnabled) 1f else 0.38f),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
@@ -165,6 +257,7 @@ fun ThemeSettingsScreen(
                             AccentSwatchCircle(
                                 argb = preset.argb,
                                 selected = settings.accentColorArgb == preset.argb,
+                                enabled = manualColorEnabled,
                                 removable = false,
                                 onSelect = { onSelectAccentColor(preset.argb) },
                                 onRemove = {}
@@ -175,13 +268,17 @@ fun ThemeSettingsScreen(
                             AccentSwatchCircle(
                                 argb = customArgb,
                                 selected = settings.accentColorArgb == customArgb,
+                                enabled = manualColorEnabled,
                                 removable = true,
                                 onSelect = { onSelectAccentColor(customArgb) },
                                 onRemove = { onRemoveCustomAccentColor(customArgb) }
                             )
                         }
 
-                        AddAccentSwatchButton(onClick = { showColorPicker = true })
+                        AddAccentSwatchButton(
+                            enabled = manualColorEnabled,
+                            onClick = { showColorPicker = true }
+                        )
                     }
 
                     HorizontalDivider(
@@ -199,12 +296,16 @@ fun ThemeSettingsScreen(
                         paletteOptions.first { it.first == settings.paletteStyle }.second
                     )
 
-                    Box(modifier = Modifier.fillMaxWidth()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .alpha(if (manualColorEnabled) 1f else 0.38f)
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(MaterialTheme.shapes.small)
-                                .clickable(role = Role.DropdownList) {
+                                .clickable(enabled = manualColorEnabled, role = Role.DropdownList) {
                                     paletteMenuExpanded = true
                                 }
                                 .padding(horizontal = 4.dp, vertical = 10.dp),
@@ -235,7 +336,7 @@ fun ThemeSettingsScreen(
                                 }
 
                                 DropdownMenu(
-                                    expanded = paletteMenuExpanded,
+                                    expanded = paletteMenuExpanded && manualColorEnabled,
                                     onDismissRequest = { paletteMenuExpanded = false }
                                 ) {
                                     paletteOptions.forEach { (style, labelRes) ->
@@ -558,6 +659,7 @@ private fun ThemeOptionCard(
 private fun AccentSwatchCircle(
     argb: Long,
     selected: Boolean,
+    enabled: Boolean,
     removable: Boolean,
     onSelect: () -> Unit,
     onRemove: () -> Unit
@@ -579,7 +681,7 @@ private fun AccentSwatchCircle(
                 .padding(3.dp)
                 .clip(CircleShape)
                 .background(swatchColor)
-                .clickable(role = Role.Button, onClick = onSelect),
+                .clickable(enabled = enabled, role = Role.Button, onClick = onSelect),
             contentAlignment = Alignment.Center
         ) {
             if (selected) {
@@ -600,7 +702,7 @@ private fun AccentSwatchCircle(
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-                    .clickable(role = Role.Button, onClick = onRemove),
+                    .clickable(enabled = enabled, role = Role.Button, onClick = onRemove),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -616,6 +718,7 @@ private fun AccentSwatchCircle(
 
 @Composable
 private fun AddAccentSwatchButton(
+    enabled: Boolean,
     onClick: () -> Unit
 ) {
     Box(
@@ -624,7 +727,7 @@ private fun AddAccentSwatchButton(
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(

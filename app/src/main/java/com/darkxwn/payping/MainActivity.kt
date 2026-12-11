@@ -53,6 +53,7 @@ class MainActivity : AppCompatActivity() {
             PayPingTheme(
                 themeMode = settings.themeMode,
                 pureBlack = settings.pureBlack,
+                useDynamicColor = settings.useDynamicColor,
                 accentColorArgb = settings.accentColorArgb,
                 paletteStyle = settings.paletteStyle,
                 appFont = settings.appFont,

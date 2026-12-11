@@ -126,6 +126,7 @@ class MoneyAndBackupTest {
             language = AppLanguage.SYSTEM,
             themeMode = AppThemeMode.DARK,
             pureBlack = true,
+            useDynamicColor = false,
             accentColorArgb = 0xFF4F46E5L,
             customAccentColors = listOf(0xFF4F46E5L, 0xFF00BCD4L),
             paletteStyle = PaletteStyle.MONOCHROME,
@@ -183,7 +184,6 @@ class MoneyAndBackupTest {
               "settings": {
                 "language": "RU",
                 "themeMode": "DARK",
-                "useDynamicColor": true,
                 "defaultCurrencyCode": "USD"
               },
               "reminders": [],
@@ -197,9 +197,11 @@ class MoneyAndBackupTest {
         assertEquals(AppThemeMode.DARK, settings.themeMode)
         assertEquals("USD", settings.defaultCurrencyCode)
         assertFalse(settings.pureBlack)
+        assertTrue(settings.useDynamicColor)
         assertEquals(BaseAccentColor.DEFAULT_ARGB, settings.accentColorArgb)
         assertTrue(settings.customAccentColors.isEmpty())
         assertEquals(PaletteStyle.VIBRANT, settings.paletteStyle)
+        assertEquals(NotificationDoneActionMode.DUE_DAY_ONLY, settings.notificationDoneActionMode)
         assertEquals(AppFont.SYSTEM, settings.appFont)
         assertEquals(BottomBarStyle.PINNED, settings.bottomBarStyle)
         assertEquals(LiquidGlassLevel.NONE, settings.liquidGlassLevel)

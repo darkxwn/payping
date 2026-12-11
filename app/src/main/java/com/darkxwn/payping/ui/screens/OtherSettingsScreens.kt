@@ -1,6 +1,5 @@
 package com.darkxwn.payping.ui.screens
 
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,18 +30,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -53,14 +50,9 @@ import com.darkxwn.payping.BuildConfig
 import com.darkxwn.payping.R
 import com.darkxwn.payping.domain.model.LiquidGlassLevel
 import com.darkxwn.payping.ui.components.PayPingSubmenuScreen
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.net.HttpURLConnection
-import java.net.URL
 
 private const val GITHUB_PROJECT_URL = "https://github.com/darkxwn/payping"
 private const val GITHUB_AUTHOR_URL = "https://github.com/darkxwn"
-private const val GITHUB_AVATAR_URL = "https://github.com/darkxwn.png?size=240"
 
 @Composable
 fun DisclaimerScreen(
@@ -117,12 +109,6 @@ fun AboutScreen(
                 .toBitmap(width = 192, height = 192)
                 .asImageBitmap()
         }.getOrNull()
-    }
-
-    val authorAvatar by produceState<ImageBitmap?>(initialValue = null) {
-        value = withContext(Dispatchers.IO) {
-            loadRemoteBitmap(GITHUB_AVATAR_URL)
-        }
     }
 
     val updateStubMessage = stringResource(R.string.about_update_stub_message)
@@ -294,31 +280,14 @@ fun AboutScreen(
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (authorAvatar != null) {
-                    Image(
-                        bitmap = authorAvatar!!,
-                        contentDescription = stringResource(R.string.about_author_nick),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(46.dp)
-                            .clip(CircleShape)
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(46.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "DX",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                }
+                Image(
+                    painter = painterResource(R.drawable.author_avatar),
+                    contentDescription = stringResource(R.string.about_author_nick),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(CircleShape)
+                )
                 Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -376,22 +345,3 @@ private fun AboutExternalLinkRow(
         )
     }
 }
-
-private fun loadRemoteBitmap(urlString: String): ImageBitmap? = runCatching {
-    val connection = (URL(urlString).openConnection() as HttpURLConnection).apply {
-        connectTimeout = 5000
-        readTimeout = 5000
-        instanceFollowRedirects = true
-    }
-    try {
-        if (connection.responseCode in 200..299) {
-            connection.inputStream.use { stream ->
-                BitmapFactory.decodeStream(stream)?.asImageBitmap()
-            }
-        } else {
-            null
-        }
-    } finally {
-        connection.disconnect()
-    }
-}.getOrNull()

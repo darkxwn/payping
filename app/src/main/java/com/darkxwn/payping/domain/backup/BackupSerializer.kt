@@ -44,6 +44,7 @@ data class BackupSettingsDto(
     val language: String? = null,
     val themeMode: String? = null,
     val pureBlack: Boolean = false,
+    val useDynamicColor: Boolean = true,
     val accentColorArgb: Long = BaseAccentColor.DEFAULT_ARGB,
     val customAccentColors: List<Long> = emptyList(),
     val paletteStyle: String? = null,
@@ -146,6 +147,7 @@ object BackupSerializer {
                 language = settings.language.name,
                 themeMode = settings.themeMode.name,
                 pureBlack = settings.pureBlack,
+                useDynamicColor = settings.useDynamicColor,
                 accentColorArgb = BaseAccentColor.normalizeOpaqueArgb(settings.accentColorArgb),
                 customAccentColors = settings.customAccentColors.map(BaseAccentColor::normalizeOpaqueArgb),
                 paletteStyle = settings.paletteStyle.name,
@@ -235,6 +237,7 @@ object BackupSerializer {
                 language = enumValueOrNull<AppLanguage>(dto.language) ?: AppLanguage.SYSTEM,
                 themeMode = enumValueOrNull<AppThemeMode>(dto.themeMode) ?: AppThemeMode.SYSTEM,
                 pureBlack = dto.pureBlack,
+                useDynamicColor = dto.useDynamicColor,
                 accentColorArgb = BaseAccentColor.normalizeOpaqueArgb(dto.accentColorArgb),
                 customAccentColors = dto.customAccentColors
                     .map(BaseAccentColor::normalizeOpaqueArgb)

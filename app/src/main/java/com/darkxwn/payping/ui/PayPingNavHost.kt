@@ -362,6 +362,7 @@ fun PayPingAppScreen(
                                     settings = settings,
                                     onThemeModeChange = { viewModel.setThemeMode(it) },
                                     onPureBlackChange = { viewModel.setPureBlack(it) },
+                                    onUseDynamicColorChange = { viewModel.setUseDynamicColor(it) },
                                     onSelectAccentColor = { viewModel.selectAccentColor(it) },
                                     onAddCustomAccentColor = { viewModel.addCustomAccentColor(it) },
                                     onRemoveCustomAccentColor = { viewModel.removeCustomAccentColor(it) },

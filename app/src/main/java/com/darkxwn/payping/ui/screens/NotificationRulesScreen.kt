@@ -30,8 +30,8 @@ fun NotificationRulesScreen(
     modifier: Modifier = Modifier
 ) {
     val options = listOf(
-        NotificationDoneActionMode.DUE_DAY_ONLY to R.string.notification_done_due_day,
         NotificationDoneActionMode.ALWAYS to R.string.notification_done_always,
+        NotificationDoneActionMode.DUE_DAY_ONLY to R.string.notification_done_due_day,
         NotificationDoneActionMode.NEVER to R.string.notification_done_never
     )
     val hintRes = when (settings.notificationDoneActionMode) {

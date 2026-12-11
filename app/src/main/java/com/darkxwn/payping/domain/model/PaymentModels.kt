@@ -164,6 +164,7 @@ data class AppSettings(
     val language: AppLanguage = AppLanguage.SYSTEM,
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val pureBlack: Boolean = false,
+    val useDynamicColor: Boolean = true,
     val accentColorArgb: Long = BaseAccentColor.DEFAULT_ARGB,
     val customAccentColors: List<Long> = emptyList(),
     val paletteStyle: PaletteStyle = PaletteStyle.VIBRANT,

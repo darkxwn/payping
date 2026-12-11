@@ -1,5 +1,6 @@
 package com.darkxwn.payping.ui.theme
 
+import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -11,12 +12,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
@@ -167,6 +171,7 @@ private fun rememberAnimatedColorScheme(target: ColorScheme): ColorScheme = targ
 fun PayPingTheme(
     themeMode: AppThemeMode,
     pureBlack: Boolean = false,
+    useDynamicColor: Boolean = true,
     accentColorArgb: Long = BaseAccentColor.DEFAULT_ARGB,
     paletteStyle: PaletteStyle = PaletteStyle.VIBRANT,
     appFont: AppFont = AppFont.SYSTEM,
@@ -175,6 +180,7 @@ fun PayPingTheme(
     content: @Composable () -> Unit
 ) {
     val useDark = isPayPingDarkTheme(themeMode)
+    val context = LocalContext.current
     val baseDensity = LocalDensity.current
     val appliedDensity = if (useSystemFontScale) {
         baseDensity
@@ -185,13 +191,19 @@ fun PayPingTheme(
         )
     }
 
-    val targetScheme = remember(accentColorArgb, useDark, pureBlack, paletteStyle) {
-        val base = buildAccentColorScheme(
-            accentColorArgb = accentColorArgb,
-            useDark = useDark,
-            paletteStyle = paletteStyle
-        )
-        if (useDark && pureBlack) base.withPureBlackSurfaces() else base
+    val baseScheme = if (useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (useDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else {
+        remember(accentColorArgb, useDark, paletteStyle) {
+            buildAccentColorScheme(
+                accentColorArgb = accentColorArgb,
+                useDark = useDark,
+                paletteStyle = paletteStyle
+            )
+        }
+    }
+    val targetScheme = remember(baseScheme, useDark, pureBlack) {
+        if (useDark && pureBlack) baseScheme.withPureBlackSurfaces() else baseScheme
     }
     val colorScheme = rememberAnimatedColorScheme(targetScheme)
 

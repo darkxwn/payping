@@ -185,6 +185,12 @@ class PayPingViewModel(
         }
     }
 
+    fun setUseDynamicColor(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setUseDynamicColor(enabled)
+        }
+    }
+
     fun setPaletteStyle(style: PaletteStyle) {
         viewModelScope.launch {
             settingsRepository.setPaletteStyle(style)
